@@ -121,6 +121,17 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
 .feedback button { width: auto; height: auto; padding: 6px 12px; font-size: 1rem; }
 .entry .skip-button { flex: 0 0 auto; width: auto; height: clamp(30px,6.8dvh,66px); padding: 0 10px; font-size: clamp(13px, 2vw, 18px); }
 .welcome #welcome-status { margin: 10px 0 0; font-size: 1rem; }
+.finish { display: flex; flex-direction: column; gap: clamp(5px, 1.4dvh, 14px); padding: clamp(10px, 3dvh, 28px) clamp(12px, 3vw, 36px); }
+.finish h1, .finish h2, .finish p { margin: 0; }
+.finish p { font-size: 1rem; }
+.finish .start-button { flex: 0 0 auto; height: auto; min-height: 36px; padding: 5px 12px; font-size: 1rem; }
+.leaderboard { min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; padding: 0; margin: 0; text-align: left; }
+.leaderboard li { display: grid; grid-template-columns: minmax(3ch, auto) 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #e4ba92; background: #fffaf1; }
+.leaderboard li:first-child { border-radius: 12px 12px 0 0; }
+.leaderboard .own-result { position: sticky; bottom: 0; background: var(--dark-green); color: #fff8e9; font-weight: bold; border-radius: 9px; }
+.leaderboard li span:last-child { white-space: nowrap; }
+.leaderboard:focus-visible { outline: 2px solid var(--dark-green); outline-offset: 2px; }
+@media(max-height:400px) { .finish { max-height: calc(100dvh - 12px); } .finish h1::after { display: none; } }
 
 </style>
 </head>
@@ -158,10 +169,14 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
   <progress id="timer" max="1" value="1" aria-label="До перехода"></progress>
 </div>
 </div>
-<main class="welcome" id="finish-screen" hidden>
-  <h1>Игра завершена</h1>
+<main class="welcome finish" id="finish-screen" aria-labelledby="finish-title" hidden>
+  <h1 id="finish-title" tabindex="-1">Игра завершена</h1>
   <p id="total"></p><p id="saved"></p>
   <button type="button" class="start-button" id="restart">Сыграть ещё раз</button>
+  <h2 id="leaderboard-title">Таблица лидеров</h2>
+  <p id="leaderboard-status" role="status" hidden></p>
+  <button type="button" class="start-button" id="leaderboard-retry" hidden>Обновить рейтинг</button>
+  <ol class="leaderboard" id="leaderboard" aria-labelledby="leaderboard-title" tabindex="0" hidden></ol>
 </main>
 <script>
 const byId = id => document.getElementById(id);
@@ -307,7 +322,47 @@ function showFinal() {
   byId('finish-screen').hidden = false;
   byId('total').textContent = 'Вы набрали ' + game.score + ' баллов';
   byId('saved').textContent = 'Результат сохранён. Попытка № ' + game.attempt + '.';
-  byId('restart').focus();
+  byId('finish-title').focus();
+  loadLeaderboard();
+}
+
+async function loadLeaderboard() {
+  const finishedGame = game;
+  const list = byId('leaderboard');
+  const message = byId('leaderboard-status');
+  const reload = byId('leaderboard-retry');
+  reload.hidden = true;
+  list.hidden = true;
+  message.hidden = false;
+  message.textContent = 'Загружаем рейтинг…';
+  try {
+    const rows = await invoke('leaderboard', () => {}, finishedGame.id);
+    if (game !== finishedGame) return;
+    if (!rows.length) {
+      message.textContent = 'В рейтинге пока нет завершённых попыток.';
+      return;
+    }
+    list.replaceChildren(...rows.map(({ place, label, score, own }) => {
+      const row = document.createElement('li');
+      if (own) {
+        row.className = 'own-result';
+        row.setAttribute('aria-current', 'true');
+      }
+      for (const text of ['№ ' + place, own ? 'Вы' : label, score + ' б.']) {
+        const cell = document.createElement('span');
+        cell.textContent = text;
+        row.append(cell);
+      }
+      return row;
+    }));
+    message.hidden = true;
+    list.hidden = false;
+    list.scrollTop = 0;
+  } catch (error) {
+    if (game !== finishedGame) return;
+    message.textContent = 'Рейтинг не загрузился. Ваш результат сохранён.';
+    reload.hidden = false;
+  }
 }
 
 async function send(action, value) {
@@ -361,6 +416,7 @@ function restart() {
   nameInput.focus();
 }
 byId('restart').addEventListener('click', restart);
+byId('leaderboard-retry').addEventListener('click', loadLeaderboard);
 syncControls();
 
 const snow=document.getElementById('snow');
