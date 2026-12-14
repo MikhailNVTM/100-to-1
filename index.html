@@ -269,7 +269,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 /* V16: a genuine two-sided mechanical flip board. Each row has its own persistent hinge. */
 .answer, .answer[aria-expanded=true], .answer.revealed-only[aria-expanded=true]{display:block;position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;isolation:auto;overflow:visible;perspective:600px;animation:none;transition:none;}
 .answer::after{display:none!important;}
-.flap-card{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(0deg);transition:transform 560ms cubic-bezier(.36,.04,.22,1);transition-delay:var(--flap-delay,0ms);}
+.flap-card{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(0deg);transition:transform var(--answer-flip-ms, 1060ms) cubic-bezier(.36,.04,.22,1);transition-delay:var(--flap-delay,0ms);}
 .answer[aria-expanded=true] .flap-card{transform:rotateX(180deg);}
 .answer.instant .flap-card{transition:none!important;}
 .flap-face{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) calc(2.9*var(--u));align-items:stretch;overflow:hidden;border-radius:calc(.13*var(--u));backface-visibility:hidden;-webkit-backface-visibility:hidden;}
@@ -277,8 +277,8 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
   --answer-stripes: linear-gradient(90deg,
     #d7923d 0 3%, #f3cb73 3% 7%, #e0a24c 7% 10%,
     #f5d384 10% 18%, #e0a24c 18% 21%, #f5d384 21% 31%,
-    #e0a24c 31% 34%, #f7d98c 34% 44%, #d7923d 44% 56%,
-    #f7d98c 56% 66%, #e0a24c 66% 69%, #f5d384 69% 79%,
+    #e0a24c 31% 34%, #f7d98c 34% 40%, #cb8737 40% 60%,
+    #f7d98c 60% 66%, #e0a24c 66% 69%, #f5d384 69% 79%,
     #e0a24c 79% 82%, #f5d384 82% 90%, #e0a24c 90% 93%,
     #f3cb73 93% 97%, #d7923d 97% 100%);
 }
@@ -453,7 +453,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 .question-panel { perspective: 700px; min-width: 0; min-height: 0; }
 .question-flap {
   position: relative; display: grid; height: 100%; min-width: 0; min-height: 0;
-  transform-style: preserve-3d; transition: transform 440ms cubic-bezier(.36,.04,.22,1);
+  transform-style: preserve-3d; transition: transform var(--question-flip-ms, 940ms) cubic-bezier(.36,.04,.22,1);
 }
 .question-panel.is-closed .question-flap { transform: rotateX(180deg); }
 .board .question-panel h1, .question-cover {
@@ -786,8 +786,10 @@ function watchRound() {
   ledTimer = setTimeout(watchRound, Math.max(25, roundDeadline - performance.now() - (left - 1) * 1000));
 }
 
-const FLIP_MS=560, FLIP_STAGGER=80;
-const QUESTION_FLIP_MS = 440;
+const FLIP_MS=1060, FLIP_STAGGER=80;
+const QUESTION_FLIP_MS = 940;
+answerList.style.setProperty('--answer-flip-ms', FLIP_MS + 'ms');
+byId('question-panel').style.setProperty('--question-flip-ms', QUESTION_FLIP_MS + 'ms');
 const reducedFlips=matchMedia('(prefers-reduced-motion: reduce)');
 function ensureRows(){
  if(answerList.children.length===6)return;
