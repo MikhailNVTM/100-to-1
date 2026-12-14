@@ -308,7 +308,82 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 .sound-control input { width: clamp(56px, 8vw, 104px); margin: 0; accent-color: var(--dark-green); cursor: pointer; }
 .sound-control:has([aria-pressed=true]) input { opacity: .58; }
 
-.sound-control { z-index: 20; }
+.sound-control {
+  z-index: 20; color: #ffe2a6; background: #101d30ed; border-color: #9a7951;
+  box-shadow: inset 0 1px #fff2d21c, 0 5px 16px #0208128c;
+}
+.sound-toggle:hover { background: #ffffff19; }
+.sound-toggle:focus-visible, .sound-control input:focus-visible { outline-color: #ffe2a6; }
+.sound-control input { accent-color: #f1bd67; }
+.skip-chevron {
+  display: inline-flex; align-items: center; flex: none;
+  width: 1.05em; height: 1.05em; font-size: inherit; line-height: 1;
+}
+.skip-chevron svg { display: block; width: 100%; height: 100%; }
+.answer.revealed-only .flap-back {
+  background: #492626; border-color: #be7968;
+  box-shadow: inset 0 0 0 1px #1c1016;
+}
+.answer.revealed-only .flap-back .word, .answer.revealed-only .flap-back .points { color: #ffe1ce; }
+#game-screen .feedback {
+  margin-top: clamp(5px, .9dvh, 12px); padding: 5px 9px;
+  background: #101d30ed; border: 1px solid #536985; border-radius: 6px;
+  color: #e7eef9; font: 600 clamp(11px, 1.3dvh, 15px)/1.25 system-ui, sans-serif;
+  text-shadow: none;
+}
+#game-screen .feedback[data-tone="hit"] { border-color: #a58551; color: #ffe2a6; }
+#game-screen .feedback[data-tone="miss"] { border-color: #a96760; color: #ffdbd3; }
+.timer-bonus {
+  position: absolute; z-index: 8; top: 8.5%; left: 58%; pointer-events: none;
+  color: #ffe3a2; background: #1d2736; border: 1px solid #c39653; border-radius: 999px;
+  padding: .18em .55em; white-space: nowrap; font: 800 clamp(13px, 1.8dvh, 22px)/1.2 system-ui, sans-serif;
+  box-shadow: 0 2px 12px #0208129c;
+}
+.timer-bonus.bonus-active { animation: bonus-rise 1s ease-out both; }
+@keyframes bonus-rise {
+  0% { opacity: 0; transform: translate(-5px, 5px) scale(.8); }
+  16% { opacity: 1; transform: translate(0, 0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(3px, -10px); }
+}
+#finish-screen {
+  position: fixed; z-index: 12; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+  width: min(94vw, 840px); height: auto; max-height: calc(100dvh - 40px);
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  gap: clamp(8px, 1.7dvh, 17px); padding: clamp(14px, 3dvh, 30px) clamp(16px, 4vw, 44px);
+  overflow: auto; border: 1px solid #b48951; border-radius: 20px;
+  background: radial-gradient(ellipse at 50% 0, #263d61, #0d182a 72%);
+  color: #eef4ff; box-shadow: 0 0 0 100vmax #050c19aa, 0 16px 55px #000b;
+  font-family: system-ui, sans-serif;
+}
+#finish-screen h1 { font-size: clamp(26px, 5dvh, 48px); line-height: 1.05; }
+#finish-screen h2 { font-size: clamp(19px, 3.2dvh, 29px); }
+#finish-screen h1::after { display: none; }
+#finish-screen #saved { color: #b7c8e0; font-size: clamp(14px, 2.2dvh, 17px); }
+#finish-screen .finish-score {
+  min-width: min(100%, 220px); padding: 8px 18px; border: 1px solid #ba9258;
+  border-radius: 13px; background: #111e31; box-shadow: inset 0 0 0 3px #ffffff0b;
+}
+#finish-screen .finish-score-label { font-size: 15px; color: #e1c68e; }
+#finish-screen .finish-score-number { font-size: clamp(40px, 8dvh, 72px); color: #ffe2a6; }
+#finish-screen .start-button {
+  align-self: center; width: auto; min-height: 39px; padding: 6px 20px;
+  border: 1px solid #b48951; border-radius: 8px; background: #f3c779; color: #1b2537;
+  font: 750 clamp(14px, 2.5dvh, 18px)/1.2 system-ui, sans-serif;
+}
+#finish-screen .start-button:hover { background: #ffe0a5; }
+#finish-screen .ranking { min-height: min(110px, 22dvh); }
+#finish-screen .ranking-head, #finish-screen .leaderboard li {
+  grid-template-columns: 3.4em minmax(0, 1fr) 4em; padding: 8px 10px;
+  font-size: clamp(13px, 2.1dvh, 17px); color: #edf4ff;
+}
+#finish-screen .ranking-head { background: #274064; color: #e0eafd; }
+#finish-screen .leaderboard li { background: #13223a; border-bottom: 1px solid #354969; }
+#finish-screen .leaderboard .own-result { background: #e6ba71; color: #1b2537; }
+@media (max-aspect-ratio: 5/3), (max-width: 760px), (max-width: 950px) and (max-height: 520px) {
+  .timer-bonus { top: calc(var(--nav-h) + 10px); left: calc(50% + 45px); }
+}
+@media (prefers-reduced-motion: reduce) { .timer-bonus.bonus-active { animation: none; } }
 @media (max-width: 600px) {
   .sound-control { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
   body { padding-bottom: 56px; }
@@ -335,6 +410,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 </main>
 <div class="game-layout" id="game-screen" hidden="">
 <div class="top-timer"><div class="timer-label" id="led-label">ВРЕМЯ</div><div class="led-window"><svg id="led-digits" viewBox="-3 0 162 70" role="img" aria-label="0 секунд"></svg></div></div>
+<span class="timer-bonus" id="timer-bonus" aria-hidden="true" hidden>+15 сек.</span>
 <main class="board">
 <h1 id="question"></h1>
 <div class="board-deck"><div class="board-side"><div class="side-label">ВОПРОС</div><div class="question-lamp" id="board-round">1</div></div>
@@ -346,8 +422,8 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 </div>
 </div>
 </main>
-<aside class="podium podium-left"><div class="podium-top"><i></i><i></i><i></i></div><div class="podium-front"><span class="podium-caption">ВАШ СЧЁТ</span><div class="score-card" id="score-card"><strong id="score">0</strong></div><div class="podium-trim"></div><span class="podium-brand">100 К 1</span></div></aside>
-<aside class="podium podium-right"><div class="podium-top"><i></i><i></i><i></i></div><div class="podium-front"><div class="podium-trim"></div><div class="podium-action"><button type="button" class="start-button skip-button" id="skip" title="Перейти к следующему вопросу" disabled="disabled"><span class="spinner" aria-hidden="true"></span><span class="skip-label">Пропустить вопрос</span><span class="skip-chevron" aria-hidden="true">»</span></button></div></div></aside>
+<aside class="podium podium-left"><div class="podium-top"><i></i><i></i><i></i></div><div class="podium-front"><span class="podium-caption">ВАШ СЧЁТ:</span><div class="score-card" id="score-card"><strong id="score">0</strong></div><div class="podium-trim"></div><span class="podium-brand">100 К 1</span></div></aside>
+<aside class="podium podium-right"><div class="podium-top"><i></i><i></i><i></i></div><div class="podium-front"><div class="podium-trim"></div><div class="podium-action"><button type="button" class="start-button skip-button" id="skip" title="Перейти к следующему вопросу" disabled="disabled"><span class="spinner" aria-hidden="true"></span><span class="skip-label">Пропустить вопрос</span><span class="skip-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4 4 4-4 4m5-8 4 4-4 4"/></svg></span></button></div></div></aside>
 <div class="entry-row">
 <form class="entry" id="answer-form" autocomplete="off">
   <input id="user-answer" maxlength="160" type="text" placeholder="Введите ответ" aria-label="Ваш ответ" autocomplete="off" spellcheck="false" enterkeyhint="send" disabled="disabled">
@@ -382,7 +458,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
     <ol class="leaderboard" id="leaderboard" aria-labelledby="leaderboard-title" tabindex="0"></ol>
   </div>
 </main>
-</div><div class="tour-layer" id="tour-layer" hidden role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-copy"><svg class="tour-shade" id="tour-shade" aria-hidden="true"><defs><mask id="tour-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse"><rect id="tour-mask-base" fill="white"/><g id="tour-holes"></g></mask></defs><rect id="tour-dim" fill="#071322" fill-opacity=".82" mask="url(#tour-mask)"/><g id="tour-outlines" fill="none" stroke="#ffdb91" stroke-width="2"/></svg><section class="tour-card" id="tour-card"><div class="tour-step" id="tour-step"></div><h2 id="tour-title"></h2><p id="tour-copy"></p><div class="tour-actions"><button type="button" class="tour-dismiss" id="tour-dismiss">Пропустить инструкцию</button><button type="button" class="tour-next" id="tour-next">Далее →</button></div><div class="tour-dots" id="tour-dots" aria-hidden="true"><i></i><i></i><i></i></div></section></div><script>
+</div><div class="tour-layer" id="tour-layer" hidden role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-copy"><svg class="tour-shade" id="tour-shade" aria-hidden="true"><defs><mask id="tour-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse"><rect id="tour-mask-base" fill="white"/><g id="tour-holes"></g></mask></defs><rect id="tour-dim" fill="#071322" fill-opacity=".82" mask="url(#tour-mask)"/><g id="tour-outlines" fill="none" stroke="#ffdb91" stroke-width="2"/></svg><section class="tour-card" id="tour-card"><h2 id="tour-title"></h2><p id="tour-copy"></p><div class="tour-actions"><button type="button" class="tour-dismiss" id="tour-dismiss">Пропустить инструкцию</button><button type="button" class="tour-next" id="tour-next">Далее →</button></div><div class="tour-dots" id="tour-dots" aria-hidden="true"><i></i><i></i><i></i></div></section></div><script>
 const byId = id => document.getElementById(id);
 const start = byId('start-form');
 const nameInput = byId('player-name');
@@ -575,7 +651,7 @@ start.addEventListener('submit', async event => {
 });
 
 
-let tourActive = false, countdownEpoch = 0, roundDeadline = null, ledTimer;
+let tourActive = false, countdownEpoch = 0, roundDeadline = null, ledTimer, bonusTimer;
 const ledGlyphs={0:['01110','10001','10001','10001','10001','10001','01110'],1:['00100','01100','00100','00100','00100','00100','01110'],2:['01110','10001','00001','00010','00100','01000','11111'],3:['11110','00001','00001','01110','00001','00001','11110'],4:['00010','00110','01010','10010','11111','00010','00010'],5:['11111','10000','10000','11110','00001','00001','11110'],6:['01110','10000','10000','11110','10001','10001','01110'],7:['11111','00001','00010','00100','01000','01000','01000'],8:['01110','10001','10001','01110','10001','10001','01110'],9:['01110','10001','10001','01111','00001','00001','01110']};
 let ledCache = '';
 function setLED(n,label='ВРЕМЯ'){
@@ -590,7 +666,7 @@ function secondsLeft() {
 }
 function watchRound() {
   clearTimeout(ledTimer);
-  if (!game || game.closed || tourActive || roundDeadline === null) return;
+  if (!game || game.closed || tourActive || roundDeadline === null || pending?.action === 'answer') return;
   const left = secondsLeft();
   setLED(left);
   if (left === 0) {
@@ -635,10 +711,21 @@ function render({instant=false}={}) {
   document.querySelectorAll('.strike').forEach((lamp, index) => lamp.classList.toggle('lit', index < strikes));
   byId('strikes').setAttribute('aria-label', 'Промахи: ' + strikes + ' из 3');
   const outcome = game.outcome;
+  status.parentElement.dataset.tone = outcome?.outcome || '';
   status.textContent = outcome?.outcome === 'hit' ? 'Засчитано: ' + outcome.label + ' (+' + outcome.points + ') · +15 сек.'
     : outcome?.outcome === 'repeat' ? 'Этот ответ уже открыт.'
     : outcome?.outcome === 'miss' ? 'Такого ответа нет на табло.' : '';
   if (game.closed) countdown();
+}
+
+function showTimeBonus() {
+  const badge = byId('timer-bonus');
+  clearTimeout(bonusTimer);
+  badge.classList.remove('bonus-active');
+  badge.hidden = false;
+  void badge.offsetWidth;
+  badge.classList.add('bonus-active');
+  bonusTimer = setTimeout(() => { badge.hidden = true; }, 1000);
 }
 
 function updateScore(target) {
@@ -806,10 +893,13 @@ async function loadLeaderboard() {
 async function send(action, value) {
   if (busy || !game || tourActive || (game.closed && action !== 'next' && !pending)) return;
   pending ||= { action: secondsLeft() === 0 && action === 'answer' ? 'timeout' : action,
-    value: value || '', requestId: crypto.randomUUID(), sends: 0 };
+    value: value || '', requestId: crypto.randomUUID(), sends: 0,
+    remaining: roundDeadline === null ? null : Math.max(0, Math.ceil(roundDeadline - performance.now())) };
   const isAnswer = pending.action === 'answer';
   const activeButton = isAnswer ? button : pending.action === 'skip' ? skip : null;
   if (isAnswer) {
+    clearTimeout(ledTimer);
+    setLED(Math.ceil(pending.remaining / 1000), 'ПАУЗА');
     stopSound();
     prepareSound();
   }
@@ -817,16 +907,20 @@ async function send(action, value) {
   if (activeButton) showLoading(activeButton, true);
   retry.hidden = true;
   syncControls();
+  status.parentElement.dataset.tone = '';
   status.textContent = pending.action === 'next' ? 'Загружаем следующий вопрос…' : 'Проверяем…';
   try {
-    game = await invoke('playTurn', message => { status.textContent = message; },
-      game.id, game.revision, pending.requestId, pending.action, pending.value, pending.sends, game.round);
+    game = await invoke('studioTurn', message => { status.textContent = message; },
+      game.id, game.revision, pending.requestId, pending.action, pending.value, pending.sends, game.round, pending.remaining);
     pending = null;
     input.value = '';
     roundDeadline = game.roundMs === null ? null : performance.now() + game.roundMs;
     if (!game.closed) byId('round-overlay').hidden = true;
     render();
-    if (isAnswer) playAnswerSound(game.outcome?.outcome);
+    if (isAnswer) {
+      playAnswerSound(game.outcome?.outcome);
+      if (game.outcome?.outcome === 'hit') showTimeBonus();
+    }
   } catch (error) {
     pending.sends += 3;
     status.textContent = error.message || 'Нет ответа от сервера. Повторите отправку.';
@@ -855,6 +949,8 @@ function restart() {
   game = null;
   countdownEpoch++;
   clearTimeout(ledTimer);
+  clearTimeout(bonusTimer);
+  byId('timer-bonus').hidden = true;
   roundDeadline = null;
   stopSound();
   byId('round-overlay').hidden = true;
@@ -906,7 +1002,7 @@ const tourLayer=byId('tour-layer'),tourCard=byId('tour-card'),tourNext=byId('tou
 const svgNS='http://www.w3.org/2000/svg';
 function tourRects(){return tourSteps[tourIndex].targets.map(sel=>document.querySelector(sel)).filter(Boolean).map(el=>el.getBoundingClientRect());}
 function showTourStep(){
- const step=tourSteps[tourIndex];byId('tour-step').textContent=`Как играть · ${tourIndex+1} из ${tourSteps.length}`;byId('tour-title').textContent=step.title;byId('tour-copy').textContent=step.copy;tourNext.textContent=tourIndex===2?'К игре →':'Далее →';
+ const step=tourSteps[tourIndex];byId('tour-title').textContent=step.title;byId('tour-copy').textContent=step.copy;tourNext.textContent=tourIndex===2?'К игре →':'Далее →';
  [...byId('tour-dots').children].forEach((el,i)=>el.classList.toggle('on',i===tourIndex));
  // On shorter phones bring the active area into view, without moving the artwork relative to the controls.
  if(portraitMode.matches){const rects=tourRects(),bottom=Math.max(...rects.map(r=>r.bottom)),top=Math.min(...rects.map(r=>r.top));if(top<12||bottom>innerHeight-12){const target=document.querySelector(step.targets[0]);target?.scrollIntoView({block:'center',behavior:'instant'});}}
