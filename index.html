@@ -441,6 +441,31 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
   from { transform: translateY(-60%) rotate(-16deg) scaleX(.78); }
   to { transform: translateY(-60%) rotate(15deg) scaleX(1); }
 }
+.question-panel { perspective: 700px; min-width: 0; min-height: 0; }
+.question-flap {
+  position: relative; display: grid; height: 100%; min-width: 0; min-height: 0;
+  transform-style: preserve-3d; transition: transform 440ms cubic-bezier(.36,.04,.22,1);
+}
+.question-panel.is-closed .question-flap { transform: rotateX(180deg); }
+.board .question-panel h1, .question-cover {
+  grid-area: 1 / 1; margin: 0; min-width: 0; min-height: 0;
+  display: grid; place-items: center; text-align: center;
+  border: 1px solid #9a7951; border-radius: 6px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.board .question-panel h1 {
+  background: linear-gradient(175deg, #27476b, #142945);
+  color: #fff3d4; box-shadow: inset 0 1px #fff2d21c, 0 2px 6px #091a328c;
+}
+.question-cover {
+  transform: rotateX(180deg); position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, #e9b65b 0 4%, #f5d789 4% 8%);
+  color: #733628; font: 800 clamp(16px, 2.4dvh, 30px)/1 Arial, sans-serif;
+}
+@media (min-aspect-ratio: 5/3) and (min-width: 761px) and (min-height: 521px) {
+  .board { grid-template-rows: minmax(17%, auto) minmax(0, 1fr); }
+  .board .question-panel h1 { font-size: clamp(14px, calc(1.34 * var(--u)), 27px); }
+}
 </style></head><body><div class="egg-bubble" id="egg-bubble" role="status" hidden></div><div class="game-tools" id="game-tools">
 <button type="button" class="rules-toggle" id="rules-toggle" aria-label="Как играть" aria-haspopup="dialog" aria-controls="tour-layer" hidden disabled>
   <span class="rules-symbol" aria-hidden="true">?</span><span class="rules-label" aria-hidden="true">Как играть</span>
@@ -470,7 +495,12 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 <div class="top-timer"><div class="timer-label" id="led-label">ВРЕМЯ</div><div class="led-window"><svg id="led-digits" viewBox="-3 0 162 70" role="img" aria-label="0 секунд"></svg></div></div>
 <span class="timer-bonus" id="timer-bonus" aria-hidden="true" hidden>+15 сек.</span>
 <main class="board">
-<h1 id="question"></h1>
+<div class="question-panel" id="question-panel">
+  <div class="question-flap">
+    <h1 id="question"></h1>
+    <span class="question-cover" aria-hidden="true">100 к 1</span>
+  </div>
+</div>
 <div class="board-deck"><div class="board-side"><div class="side-label">ВОПРОС</div><div class="question-lamp" id="board-round">1</div></div>
 <div class="answers" id="answers"></div>
 <div class="strikes" id="strikes" role="img" aria-label="Промахи: 0 из 3">
@@ -743,6 +773,7 @@ function watchRound() {
 }
 
 const FLIP_MS=560, FLIP_STAGGER=80;
+const QUESTION_FLIP_MS = 440;
 const reducedFlips=matchMedia('(prefers-reduced-motion: reduce)');
 function ensureRows(){
  if(answerList.children.length===6)return;
@@ -932,15 +963,29 @@ function countdown() {
     }
     if (game.complete) {overlay.hidden=true;showFinal();return;}
     timer.textContent='Следующий вопрос…';bar.value=0;
+    const panel = byId('question-panel');
+    const animateQuestion = !reducedFlips.matches;
+    if (animateQuestion) panel.classList.add('is-closed');
     const closeMs=paintRows(game.slots.map(()=>null),{stagger:true});
     const nextRound = () => {
       if (epoch !== countdownEpoch) return;
       overlay.hidden = true;
       game = { ...game, round: game.round + 1, title: game.nextTitle, nextTitle: null,
         closed: false, reason: null, misses: 0, slots: game.slots.map(() => null), outcome: null };
-      startLocalClock();
+      if (!animateQuestion) {
+        startLocalClock();
+        return;
+      }
+      roundDeadline = null;
+      render();
+      syncControls();
+      panel.classList.remove('is-closed');
+      setTimeout(() => {
+        if (epoch === countdownEpoch) startLocalClock();
+      }, QUESTION_FLIP_MS);
     };
-    if (closeMs) setTimeout(nextRound, closeMs + 35);
+    const closingMs = Math.max(closeMs, animateQuestion ? QUESTION_FLIP_MS : 0);
+    if (closingMs) setTimeout(nextRound, closingMs + 35);
     else nextRound();
   };
   tick();
@@ -1125,6 +1170,7 @@ retry.addEventListener('click', () => {
 });
 function restart() {
   game = null;
+  byId('question-panel').classList.remove('is-closed');
   eggClicks = 0;
   eggRound = null;
   for (const row of answerList.children) row.classList.remove('egg-departed');
