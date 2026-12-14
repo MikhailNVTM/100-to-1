@@ -934,12 +934,23 @@ function countdown() {
     timer.textContent='Следующий вопрос…';bar.value=0;
     const closeMs=paintRows(game.slots.map(()=>null),{stagger:true});
     const nextRound = () => {
-      if (epoch === countdownEpoch) send('next');
+      if (epoch !== countdownEpoch) return;
+      overlay.hidden = true;
+      game = { ...game, round: game.round + 1, title: game.nextTitle, nextTitle: null,
+        closed: false, reason: null, misses: 0, slots: game.slots.map(() => null), outcome: null };
+      startLocalClock();
     };
     if (closeMs) setTimeout(nextRound, closeMs + 35);
     else nextRound();
   };
   tick();
+}
+
+function startLocalClock() {
+  roundDeadline = performance.now() + 100000;
+  render();
+  syncControls();
+  if (!input.disabled) input.focus({ preventScroll: true });
 }
 
 function showFinal() {
@@ -1211,7 +1222,8 @@ function closeTour() {
   stage.inert = false;
   byId('game-tools').inert = false;
   tourLayer.hidden = true;
-  send(game.paused ? 'resume' : 'begin');
+  if (game.paused) send('resume');
+  else startLocalClock();
 }
 tourNext.addEventListener('click', () => {
   if (tourIndex < tourSteps.length - 1) {
