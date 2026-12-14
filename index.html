@@ -129,7 +129,7 @@ h1::after{height:clamp(3px,.9dvh,9px);margin:clamp(4px,1dvh,12px) auto 0;border-
 .start-form input{appearance:none;min-width:0;background:#fffaf1;border:1.5px solid #e4ba92;color:var(--ink);padding:0 20px;outline:none;transition:border-color .15s,box-shadow .15s;}
 .start-form input::placeholder{color:#8e7864;opacity:1;}
 .start-form input:focus{border-color:var(--green);box-shadow:0 0 0 3px #00945322;}
-.start-button{background:var(--dark-green);color:#fff9ee;border:1.5px solid var(--dark-green);font-weight:800;cursor:pointer;box-shadow:0 3px 0 #00472135;transition:background .15s,transform .15s,opacity .15s;}
+.start-button{background:var(--dark-green);color:#fff9ee;border:1.5px solid var(--dark-green);font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 #00472135;transition:background .15s,transform .15s,opacity .15s;}
 .start-button:not(:disabled):hover{background:var(--green);}
 .start-button:not(:disabled):active{transform:translateY(1px);}
 .start-button:focus-visible{outline:3px solid var(--orange);outline-offset:3px;}
@@ -186,6 +186,8 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
   border-color: #b38354; background: #fff4df; color: #653715;
 }
 .skip-button:not(:disabled):hover { background: #ffe4ba; }
+.skip-button .spinner { display: inline-block; }
+.skip-button:not([aria-busy=true]) .spinner { visibility: hidden; animation: none; }
 .spinner {
   flex: none; display: inline-block; width: 1em; height: 1em;
   border: .14em solid currentColor; border-right-color: transparent; border-radius: 50%;
@@ -253,6 +255,12 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
   }
   .skip-button:not(:disabled):active { transform: translateY(-50%); }
 }
+@media (min-width: 1024px) and (max-width: 1260px) and (min-height: 580px) {
+  .skip-button { font-size: clamp(11px, 1.1vw, 14px); gap: 5px; padding-inline: 7px; }
+}
+@media (max-width: 360px) {
+  .skip-button, .feedback button, .finish .start-button { font-size: .875rem; }
+}
 @media (max-height: 579px) {
   .welcome.finish { max-height: none; }
   .finish .leaderboard { max-height: 55dvh; }
@@ -290,7 +298,7 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
     <span class="spinner" aria-hidden="true" hidden></span>
   </button>
 </form>
-<button type="button" class="start-button skip-button" id="skip"><span class="spinner" aria-hidden="true" hidden></span><span class="skip-label">Пропустить вопрос</span></button>
+<button type="button" class="start-button skip-button" id="skip"><span class="spinner" aria-hidden="true"></span><span class="skip-label">Пропустить вопрос</span></button>
 </div>
 <div class="feedback"><span id="game-status" role="status"></span> <button type="button" class="start-button" id="retry" hidden>Повторить отправку</button></div>
 <div id="round-overlay" class="round-overlay" hidden>
@@ -478,7 +486,7 @@ function updateScore(target) {
 
 function showLoading(element, loading) {
   element.setAttribute('aria-busy', String(loading));
-  element.querySelector('.spinner').hidden = !loading;
+  if (element !== skip) element.querySelector('.spinner').hidden = !loading;
 }
 
 function countdown() {
