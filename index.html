@@ -308,10 +308,9 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
 </div>
 <main class="welcome" id="welcome-screen" aria-labelledby="welcome-title">
   <h1 id="welcome-title">Новогодняя игра «100 к 1»</h1>
-  <p>Добрый день! Приглашаем вас принять участие в новогодней игре «100 к 1». Введите свою рабочую почту – это нужно для входа и учёта вас в списке лидеров.</p>
+  <p>Добрый день! Приглашаем вас принять участие в новогодней игре «100 к 1». Введите фамилию и имя, чтобы ваш результат появился в таблице лидеров.</p>
   <form class="start-form" id="start-form" autocomplete="off">
-    <input id="player-name" type="text" inputmode="email" maxlength="260" placeholder="Рабочая почта" aria-label="Рабочая почта" autocomplete="off" spellcheck="false" required enterkeyhint="go">
-    <input id="participant-name" type="text" maxlength="120" placeholder="Имя и фамилия" aria-label="Имя и фамилия" autocomplete="name" disabled hidden>
+    <input id="player-name" type="text" maxlength="120" placeholder="Фамилия и имя" aria-label="Фамилия и имя" autocomplete="off" spellcheck="false" required enterkeyhint="go">
     <button class="start-button" id="start-button" type="submit" disabled>Начать</button>
   </form><p id="welcome-status" role="status"></p>
 </main>
@@ -363,7 +362,6 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
 const byId = id => document.getElementById(id);
 const start = byId('start-form');
 const nameInput = byId('player-name');
-const participantName = byId('participant-name');
 const form = byId('answer-form');
 const input = byId('user-answer');
 const button = byId('submit-answer');
@@ -372,12 +370,6 @@ const status = byId('game-status');
 const welcomeStatus = byId('welcome-status');
 const retry = byId('retry');
 const skip = byId('skip');
-const emailPattern = /^[a-z0-9][a-z0-9._+-]*@(nevatom|panovatech)\.ru$/i;
-const invalidEmailMessage = 'Введите свою рабочую почту полностью.';
-const startErrorMessages = new Map([
-  ['Введите рабочую почту @nevatom.ru или @panovatech.ru.', invalidEmailMessage],
-  ['Введите фамилию и имя буквами.', 'Проверьте текст ещё раз.'],
-]);
 const answerList = byId('answers');
 let game;
 let busy = false;
@@ -424,12 +416,14 @@ function saveSound() {
 soundToggle.addEventListener('click', () => {
   muted = !muted;
   saveSound();
+  prepareSound();
 });
 soundVolume.addEventListener('input', () => {
   const next = Number(soundVolume.value);
   muted = next === 0;
   if (!muted) volume = next;
   saveSound();
+  prepareSound();
 });
 syncSound();
 
@@ -451,7 +445,22 @@ function prepareSound() {
       soundGain.gain.value = volume / 100;
     }
     if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
+    for (const file of soundFiles.values()) loadSound(file).catch(() => {});
   } catch {}
+}
+
+function loadSound(file) {
+  if (!soundBuffers.has(file)) {
+    const buffer = fetch('./assets/' + file).then(response => {
+      if (!response.ok) throw new Error('Audio unavailable');
+      return response.arrayBuffer();
+    }).then(data => audioContext.decodeAudioData(data)).catch(error => {
+      soundBuffers.delete(file);
+      throw error;
+    });
+    soundBuffers.set(file, buffer);
+  }
+  return soundBuffers.get(file);
 }
 
 async function playAnswerSound(outcome) {
@@ -460,17 +469,7 @@ async function playAnswerSound(outcome) {
   stopSound();
   const request = soundRequest;
   try {
-    if (!soundBuffers.has(file)) {
-      const buffer = fetch('./assets/' + file).then(response => {
-        if (!response.ok) throw new Error('Audio unavailable');
-        return response.arrayBuffer();
-      }).then(data => audioContext.decodeAudioData(data)).catch(error => {
-        soundBuffers.delete(file);
-        throw error;
-      });
-      soundBuffers.set(file, buffer);
-    }
-    const buffer = await soundBuffers.get(file);
+    const buffer = await loadSound(file);
     if (request !== soundRequest || audioContext.state !== 'running') return;
     const source = audioContext.createBufferSource();
     source.buffer = buffer;
@@ -513,61 +512,40 @@ async function invoke(method, progress, ...args) {
 
 
 function syncControls() {
-  participantName.disabled = busy || participantName.hidden;
-  startButton.disabled = busy || !nameInput.value.trim() || (!participantName.hidden && !participantName.value.trim());
+  startButton.disabled = busy || !nameInput.value.trim();
   input.disabled = busy || Boolean(pending) || !game || game.closed;
   button.disabled = input.disabled || !input.value.trim();
   skip.disabled = input.disabled;
 }
-function resetParticipantName() {
-  participantName.hidden = true;
-  participantName.value = '';
-  welcomeStatus.textContent = '';
-}
 nameInput.addEventListener('input', () => {
   startId = null;
-  nameInput.setCustomValidity('');
-  resetParticipantName();
+  welcomeStatus.textContent = '';
   syncControls();
 });
-participantName.addEventListener('input', syncControls);
 input.addEventListener('input', syncControls);
 
 start.addEventListener('submit', async event => {
   event.preventDefault();
   if (startButton.disabled) return;
-  const email = nameInput.value.trim().replace(/^\*+\s*/, '');
-  if (email.length > 254 || !emailPattern.test(email)) {
-    nameInput.setCustomValidity(invalidEmailMessage);
-    nameInput.reportValidity();
-    return;
-  }
+  prepareSound();
   busy = true;
   nameInput.disabled = true;
   syncControls();
   welcomeStatus.textContent = 'Запускаем игру…';
   try {
     startId ||= crypto.randomUUID();
-    const response = await invoke('startParticipant', message => { welcomeStatus.textContent = message; },
-      startId, email, participantName.value);
-    if (response.identity) {
-      participantName.hidden = false;
-      welcomeStatus.textContent = 'Упс… Не узнали вас. Пожалуйста, введите свои имя и фамилию, чтобы начать игру.';
-      return;
-    }
-    game = response;
+    game = await invoke('startNamedGame', message => { welcomeStatus.textContent = message; },
+      startId, nameInput.value);
     byId('welcome-screen').hidden = true;
     byId('game-screen').hidden = false;
     render();
   } catch (error) {
-    welcomeStatus.textContent = startErrorMessages.get(error.message) || error.message
-      || 'Пока игра недоступна. Попробуйте ещё раз позднее.';
+    welcomeStatus.textContent = error.message || 'Пока игра недоступна. Попробуйте ещё раз позднее.';
   } finally {
     busy = false;
     nameInput.disabled = false;
     syncControls();
     if (game && !game.closed) input.focus();
-    else if (!participantName.hidden) participantName.focus();
   }
 });
 
@@ -812,7 +790,7 @@ function restart() {
   byId('game-screen').hidden = true;
   byId('finish-screen').hidden = true;
   byId('welcome-screen').hidden = false;
-  resetParticipantName();
+  welcomeStatus.textContent = '';
   syncControls();
   nameInput.focus();
 }
