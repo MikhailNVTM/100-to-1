@@ -414,7 +414,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
   padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer;
 }
 .egg-trigger:focus-visible { outline: 2px solid #fff4bc; outline-offset: -3px; }
-.answer.egg-departed[aria-expanded=false] .flap-card { visibility: hidden; }
+.answer.egg-departed { visibility: hidden; }
 .egg-bubble {
   position: fixed; z-index: 25; width: max-content; max-width: min(290px, calc(100vw - 24px));
   transform: translate(-50%, -100%); pointer-events: none; text-align: center;
@@ -433,12 +433,14 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
   font: 800 clamp(16px, 3dvh, 30px)/1 system-ui, sans-serif;
 }
 .egg-flight strong { background: #bb3136; height: 100%; padding: 0 .45em; display: grid; place-items: center; }
-.egg-wing { position: absolute; top: 50%; width: clamp(29px, 7vw, 82px); transform-origin: right center; }
-.egg-wing svg { display: block; width: 100%; }
-.egg-wing-left { right: calc(100% - 5px); animation: egg-flap .18s ease-in-out infinite alternate; }
-.egg-wing-right { left: calc(100% - 5px); transform: scaleX(-1); transform-origin: center; }
-.egg-wing-right svg { transform-origin: right center; animation: egg-flap .18s ease-in-out infinite alternate; }
-@keyframes egg-flap { from { transform: translateY(-45%) rotate(-24deg); } to { transform: translateY(-45%) rotate(18deg); } }
+.egg-wing { position: absolute; top: 50%; width: clamp(29px, 7vw, 82px); }
+.egg-wing svg { display: block; width: 100%; transform-origin: right center; animation: egg-flap .32s ease-in-out infinite alternate; }
+.egg-wing-left { right: calc(100% - 5px); }
+.egg-wing-right { left: calc(100% - 5px); transform: scaleX(-1); }
+@keyframes egg-flap {
+  from { transform: translateY(-60%) rotate(-16deg) scaleX(.78); }
+  to { transform: translateY(-60%) rotate(15deg) scaleX(1); }
+}
 </style></head><body><div class="egg-bubble" id="egg-bubble" role="status" hidden></div><div class="game-tools" id="game-tools">
 <button type="button" class="rules-toggle" id="rules-toggle" aria-label="Как играть" aria-haspopup="dialog" aria-controls="tour-layer" hidden disabled>
   <span class="rules-symbol" aria-hidden="true">?</span><span class="rules-label" aria-hidden="true">Как играть</span>
@@ -759,7 +761,8 @@ function ensureRows(){
 function paintRows(slots,{instant=false,stagger=false}={}){
  ensureRows();let changed=0;
  [...answerList.children].forEach((row,i)=>{
-   const slot=slots[i],open=Boolean(slot),wasOpen=row.getAttribute('aria-expanded')==='true';
+   const slot=row.classList.contains('egg-departed') ? null : slots[i];
+   const open=Boolean(slot),wasOpen=row.getAttribute('aria-expanded')==='true';
    // Keep the previous answer printed on its reverse until the closing flip finishes.
    if(slot){row.querySelector('.word').textContent=slot.text;row.querySelector('.points span').textContent=slot.points;row.classList.toggle('revealed-only',!slot.earned);}
    row.classList.toggle('instant',instant);
@@ -777,7 +780,7 @@ function render({instant=false}={}) {
     for (const row of answerList.children) row.classList.remove('egg-departed');
     stopEggEffects();
   }
-  if (game.closed) stopEggEffects();
+  if (game.closed) eggBubble.hidden = true;
   byId('board-round').textContent=game.round;
   if (!game.closed) watchRound();
   byId('question').textContent = game.title;
@@ -836,11 +839,17 @@ function flyEgg(row) {
     width: bounds.width + 'px', height: bounds.height + 'px' });
   document.body.append(copy);
   eggFlight = copy;
-  const flight = copy.animate([
-    { transform: 'translate(0, 0) rotate(0deg)', offset: 0 },
-    { transform: 'translate(-16px, -24px) rotate(-5deg)', offset: .24 },
-    { transform: 'translate(' + (innerWidth - bounds.left + 130) + 'px, ' + (-bounds.top - bounds.height - 110) + 'px) rotate(21deg)' },
-  ], { duration: 1050, easing: 'ease-in', fill: 'forwards' });
+  const endX = innerWidth - bounds.left + 130;
+  const endY = -bounds.top - bounds.height - 110;
+  const frames = Array.from({ length: 25 }, (_, index) => {
+    const t = index / 24;
+    const rest = 1 - t;
+    const x = 3 * rest * rest * t * -26 + 3 * rest * t * t * (endX * .58) + t ** 3 * endX;
+    const y = 3 * rest * rest * t * -42 + 3 * rest * t * t * (endY * .38) + t ** 3 * endY;
+    const angle = -25 * t + 38 * t * t;
+    return { transform: `translate(${x}px, ${y}px) rotate(${angle}deg)` };
+  });
+  const flight = copy.animate(frames, { duration: 1850, easing: 'cubic-bezier(.42, 0, .38, 1)', fill: 'forwards' });
   flight.onfinish = () => {
     copy.remove();
     if (eggFlight === copy) eggFlight = null;
