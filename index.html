@@ -273,7 +273,16 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 .answer[aria-expanded=true] .flap-card{transform:rotateX(180deg);}
 .answer.instant .flap-card{transition:none!important;}
 .flap-face{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) calc(2.9*var(--u));align-items:stretch;overflow:hidden;border-radius:calc(.13*var(--u));backface-visibility:hidden;-webkit-backface-visibility:hidden;}
-.flap-front{transform:rotateX(0deg);border:1px solid #876331;background:linear-gradient(180deg,#fff1b22b,transparent 36%,#79532023 100%),repeating-linear-gradient(90deg,#e9b65b 0%,#e9b65b 3.2%,#f0cc75 3.2%,#f0cc75 6.4%,#e0a34c 6.4%,#e0a34c 9.6%,#f2d18a 9.6%,#f2d18a 12.8%);box-shadow:inset 0 1px 2px #fff3bd90,0 1px 1px #1a3e68;}
+:root {
+  --answer-stripes: linear-gradient(90deg,
+    #d7923d 0 3%, #f3cb73 3% 7%, #e0a24c 7% 10%,
+    #f5d384 10% 18%, #e0a24c 18% 21%, #f5d384 21% 31%,
+    #e0a24c 31% 34%, #f7d98c 34% 44%, #d7923d 44% 56%,
+    #f7d98c 56% 66%, #e0a24c 66% 69%, #f5d384 69% 79%,
+    #e0a24c 79% 82%, #f5d384 82% 90%, #e0a24c 90% 93%,
+    #f3cb73 93% 97%, #d7923d 97% 100%);
+}
+.flap-front{transform:rotateX(0deg);border:1px solid #876331;background:linear-gradient(180deg,#fff1b22b,transparent 36%,#79532023 100%),var(--answer-stripes);box-shadow:inset 0 1px 2px #fff3bd90,0 1px 1px #1a3e68;}
 .answer .flap-front .number,.answer[aria-expanded=true] .flap-front .number,.answer.revealed-only[aria-expanded=true] .flap-front .number{display:grid;position:absolute;inset:0;place-self:center;width:calc(1.45*var(--u));height:100%;background:#bb3136;color:#ffedc5;font:800 calc(1.63*var(--u))/1 Arial,Helvetica,sans-serif;text-shadow:0 1px #9a2c2d;}
 .flap-back{transform:rotateX(180deg);border:1px solid #7e94ab;background:#14131c;box-shadow:inset 0 1px 3px #000b,0 1px 1px #335b86;}
 .answer .flap-back .word,.answer .flap-back .points{visibility:visible;opacity:1;transition:none;}
@@ -462,6 +471,11 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
   background: repeating-linear-gradient(90deg, #e9b65b 0 4%, #f5d789 4% 8%);
   color: #733628; font: 800 clamp(16px, 2.4dvh, 30px)/1 Arial, sans-serif;
 }
+.answer .flap-front .number,
+.answer[aria-expanded=true] .flap-front .number,
+.answer.revealed-only[aria-expanded=true] .flap-front .number { width: 12%; }
+.egg-flight { background: var(--answer-stripes); }
+.egg-flight strong { width: 12%; padding: 0; }
 @media (min-aspect-ratio: 5/3) and (min-width: 761px) and (min-height: 521px) {
   .board { grid-template-rows: minmax(17%, auto) minmax(0, 1fr); }
   .board .question-panel h1 { font-size: clamp(14px, calc(1.34 * var(--u)), 27px); }
@@ -498,7 +512,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 <div class="question-panel" id="question-panel">
   <div class="question-flap">
     <h1 id="question"></h1>
-    <span class="question-cover" aria-hidden="true">100 к 1</span>
+    <span class="question-cover" aria-hidden="true"></span>
   </div>
 </div>
 <div class="board-deck"><div class="board-side"><div class="side-label">ВОПРОС</div><div class="question-lamp" id="board-round">1</div></div>
