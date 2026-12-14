@@ -289,9 +289,12 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
  .podium-right .podium-action{width:100%;}.podium-right .skip-button{min-height:44px;font-size:12px;padding:3px;}
 }
 @media(prefers-reduced-motion:reduce){.flap-card{transition:none!important;}}
-.sound-control {
+.game-tools {
   position: fixed; z-index: 4; top: max(10px, env(safe-area-inset-top));
   right: max(10px, env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 7px;
+}
+.sound-control {
   display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px;
   border: 1px solid #e4ba92; border-radius: 999px;
   background: #fff9ee; color: var(--dark-green);
@@ -308,13 +311,32 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 .sound-control input { width: clamp(56px, 8vw, 104px); margin: 0; accent-color: var(--dark-green); cursor: pointer; }
 .sound-control:has([aria-pressed=true]) input { opacity: .58; }
 
-.sound-control {
-  z-index: 20; color: #ffe2a6; background: #101d30ed; border-color: #9a7951;
+.game-tools { z-index: 20; }
+.sound-control, .rules-toggle {
+  color: #ffe2a6; background: #101d30ed; border-color: #9a7951;
   box-shadow: inset 0 1px #fff2d21c, 0 5px 16px #0208128c;
 }
 .sound-toggle:hover { background: #ffffff19; }
 .sound-toggle:focus-visible, .sound-control input:focus-visible { outline-color: #ffe2a6; }
 .sound-control input { accent-color: #f1bd67; }
+.rules-toggle {
+  display: flex; align-items: center; min-height: 44px; padding: 0 11px;
+  border: 1px solid #9a7951; border-radius: 999px;
+  font: 700 14px/1 system-ui, sans-serif; cursor: pointer;
+}
+.rules-toggle:disabled { opacity: .62; cursor: default; }
+.rules-toggle:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 3px; }
+.rules-symbol { width: 20px; font-size: 19px; text-align: center; }
+.rules-label {
+  max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap;
+  transition: max-width .22s ease, opacity .18s ease, margin .22s ease;
+}
+.rules-toggle:not(:disabled):hover .rules-label, .rules-toggle:focus-visible .rules-label {
+  max-width: 7em; margin-left: 6px; opacity: 1;
+}
+@media (hover: none) {
+  .rules-label { max-width: 7em; margin-left: 6px; opacity: 1; }
+}
 .skip-chevron {
   display: inline-flex; align-items: center; flex: none;
   width: 1.05em; height: 1.05em; font-size: inherit; line-height: 1;
@@ -385,10 +407,13 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 }
 @media (prefers-reduced-motion: reduce) { .timer-bonus.bonus-active { animation: none; } }
 @media (max-width: 600px) {
-  .sound-control { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
   body { padding-bottom: 56px; }
 }
-</style></head><body><div class="sound-control" role="group" aria-label="Звук игры">
+</style></head><body><div class="game-tools" id="game-tools">
+<button type="button" class="rules-toggle" id="rules-toggle" aria-label="Как играть" aria-haspopup="dialog" aria-controls="tour-layer" hidden disabled>
+  <span class="rules-symbol" aria-hidden="true">?</span><span class="rules-label" aria-hidden="true">Как играть</span>
+</button>
+<div class="sound-control" role="group" aria-label="Звук игры">
   <button type="button" class="sound-toggle" id="sound-toggle" aria-label="Без звука" aria-pressed="false" title="Выключить звук">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 9h4l5-4v14l-5-4H4z"/>
@@ -397,6 +422,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
     </svg>
   </button>
   <input id="sound-volume" type="range" min="0" max="100" step="1" value="60" aria-label="Громкость звука">
+</div>
 </div>
 <div class="studio-stage"><div class="studio-photo" aria-hidden="true"></div><svg class="console-bezels" aria-hidden="true" viewBox="0 0 1385.93 780" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="console-metal" x1="0" y1="0" x2="0.13" y2="1"><stop offset="0" stop-color="#b48366"/><stop offset=".12" stop-color="#f4d8bd"/><stop offset=".33" stop-color="#a57b65"/><stop offset=".68" stop-color="#8d7165"/><stop offset=".91" stop-color="#d6b7a3"/><stop offset="1" stop-color="#8d6a53"/></linearGradient><linearGradient id="console-glass" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#201b18"/><stop offset=".53" stop-color="#30261f"/><stop offset="1" stop-color="#241c17"/></linearGradient></defs><g stroke-linejoin="miter"><path d="M60 545 L382 500 L383 578 L60 636 Z" fill="url(#console-metal)" stroke="#95705a" stroke-width="1"/><path d="M70 551 L376 508 L376 570 L70 627 Z" fill="#171311" stroke="#5d493c" stroke-width="1.5"/><path d="M77.7 552.1 L373.6 510.6 L373.6 567.7 L77.7 623.1 Z" fill="url(#console-glass)"/><path d="M1027 500 L1354 545 L1354 636 L1027 578 Z" fill="url(#console-metal)" stroke="#95705a" stroke-width="1"/><path d="M1033 508 L1345 551 L1345 627 L1033 570 Z" fill="#171311" stroke="#5d493c" stroke-width="1.5"/><path d="M1038.2 510.6 L1336 552.1 L1336 623.1 L1038.2 567.7 Z" fill="url(#console-glass)"/></g></svg><div class="holiday-set" aria-hidden="true"></div><div class="mobile-art" aria-hidden="true"><div class="m-head"></div><div class="m-board"></div><div class="m-floor"></div><div class="m-crowd"></div></div><div class="studio-sign" aria-hidden="true"><span class="sign-num">100 <em>к</em> 1</span><span class="sign-sub">В НЕВАТОМ</span></div>
 
@@ -470,6 +496,7 @@ const status = byId('game-status');
 const welcomeStatus = byId('welcome-status');
 const retry = byId('retry');
 const skip = byId('skip');
+const rulesButton = byId('rules-toggle');
 const answerList = byId('answers');
 let game;
 let busy = false;
@@ -616,6 +643,8 @@ function syncControls() {
   input.disabled = busy || Boolean(pending) || tourActive || !game || game.closed || roundDeadline === null;
   button.disabled = input.disabled || !input.value.trim();
   skip.disabled = input.disabled;
+  rulesButton.hidden = !game || byId('game-screen').hidden;
+  rulesButton.disabled = input.disabled;
 }
 nameInput.addEventListener('input', () => {
   startId = null;
@@ -666,7 +695,8 @@ function secondsLeft() {
 }
 function watchRound() {
   clearTimeout(ledTimer);
-  if (!game || game.closed || tourActive || roundDeadline === null || pending?.action === 'answer') return;
+  if (!game || game.closed || tourActive || roundDeadline === null ||
+      pending?.action === 'answer' || pending?.action === 'pause') return;
   const left = secondsLeft();
   setLED(left);
   if (left === 0) {
@@ -789,6 +819,7 @@ function countdown() {
 
 function showFinal() {
   byId('game-screen').hidden = true;
+  syncControls();
   byId('finish-screen').hidden = false;
   animateFinalScore(game.score);
   byId('saved').textContent = 'Результат сохранён. Попытка № ' + game.attempt + '.';
@@ -892,11 +923,16 @@ async function loadLeaderboard() {
 
 async function send(action, value) {
   if (busy || !game || tourActive || (game.closed && action !== 'next' && !pending)) return;
-  pending ||= { action: secondsLeft() === 0 && action === 'answer' ? 'timeout' : action,
+  pending ||= { action: secondsLeft() === 0 && (action === 'answer' || action === 'pause') ? 'timeout' : action,
     value: value || '', requestId: crypto.randomUUID(), sends: 0,
     remaining: roundDeadline === null ? null : Math.max(0, Math.ceil(roundDeadline - performance.now())) };
   const isAnswer = pending.action === 'answer';
+  const isPausing = pending.action === 'pause';
   const activeButton = isAnswer ? button : pending.action === 'skip' ? skip : null;
+  if (isPausing) {
+    clearTimeout(ledTimer);
+    setLED(Math.ceil(pending.remaining / 1000), 'ПАУЗА');
+  }
   if (isAnswer) {
     clearTimeout(ledTimer);
     setLED(Math.ceil(pending.remaining / 1000), 'ПАУЗА');
@@ -908,13 +944,19 @@ async function send(action, value) {
   retry.hidden = true;
   syncControls();
   status.parentElement.dataset.tone = '';
-  status.textContent = pending.action === 'next' ? 'Загружаем следующий вопрос…' : 'Проверяем…';
+  status.textContent = isPausing ? 'Ставим игру на паузу…'
+    : pending.action === 'next' ? 'Загружаем следующий вопрос…' : 'Проверяем…';
   try {
     game = await invoke('studioTurn', message => { status.textContent = message; },
       game.id, game.revision, pending.requestId, pending.action, pending.value, pending.sends, game.round, pending.remaining);
     pending = null;
     input.value = '';
     roundDeadline = game.roundMs === null ? null : performance.now() + game.roundMs;
+    if (isPausing && game.paused) {
+      status.textContent = '';
+      openTour(game.pausedMs);
+      return;
+    }
     if (!game.closed) byId('round-overlay').hidden = true;
     render();
     if (isAnswer) {
@@ -1022,13 +1064,14 @@ function positionTour(){
  tourCard.style.left=best.l+'px';tourCard.style.top=best.t+'px';
 }
 
-function openTour() {
+function openTour(remaining = 100000) {
+  clearTimeout(ledTimer);
   tourActive = true;
   tourIndex = 0;
-  setLED(100, 'ПАУЗА');
+  setLED(Math.ceil(remaining / 1000), 'ПАУЗА');
   tourLayer.hidden = false;
   stage.inert = true;
-  soundToggle.closest('.sound-control').inert = true;
+  byId('game-tools').inert = true;
   showTourStep();
   requestAnimationFrame(positionTour);
 }
@@ -1036,9 +1079,9 @@ function closeTour() {
   if (!tourActive) return;
   tourActive = false;
   stage.inert = false;
-  soundToggle.closest('.sound-control').inert = false;
+  byId('game-tools').inert = false;
   tourLayer.hidden = true;
-  send('begin');
+  send(game.paused ? 'resume' : 'begin');
 }
 tourNext.addEventListener('click', () => {
   if (tourIndex < tourSteps.length - 1) {
@@ -1048,6 +1091,7 @@ tourNext.addEventListener('click', () => {
   } else closeTour();
 });
 tourDismiss.addEventListener('click', closeTour);
+rulesButton.addEventListener('click', () => send('pause'));
 tourLayer.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeTour();}if(e.key==='Tab'){e.preventDefault();(document.activeElement===tourNext?tourDismiss:tourNext).focus();}});
 function queueTourLayout(){if(!tourActive)return;cancelAnimationFrame(tourFrame);tourFrame=requestAnimationFrame(positionTour);}
 window.addEventListener('resize',queueTourLayout);window.addEventListener('scroll',queueTourLayout,{passive:true});
