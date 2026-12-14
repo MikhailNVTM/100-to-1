@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>100 к 1 — Новый год</title>
+<title>100 к 1 в НЕВАТОМ</title>
 <style>
 :root {--orange:#ed6c05;--green:#009453;--dark-green:#00692f;--ink:#103c2d;--paper:#fff4e3;--peach:#f6d8b8;--grain:none;}
 *{box-sizing:border-box}
@@ -177,7 +177,7 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
 <div class="snow" id="snow" aria-hidden="true"></div>
 <main class="welcome" id="welcome-screen" aria-labelledby="welcome-title">
   <h1 id="welcome-title">Новогодняя игра «100 к 1»</h1>
-  <p>Добрый день! Приглашаем вас принять участие в новогодней игре «100 к 1». Введите рабочую почту @nevatom.ru или @panovatech.ru. Результат сохранится в таблице организатора.</p>
+  <p>Добрый день! Приглашаем вас принять участие в новогодней игре «100 к 1». Введите свою рабочую почту – это нужно для входа и учёта вас в списке лидеров.</p>
   <form class="start-form" id="start-form" autocomplete="off">
     <input id="player-name" type="text" inputmode="email" maxlength="260" placeholder="Рабочая почта" aria-label="Рабочая почта" autocomplete="off" spellcheck="false" required enterkeyhint="go">
     <input id="participant-name" type="text" maxlength="120" placeholder="Имя и фамилия" aria-label="Имя и фамилия" autocomplete="name" disabled hidden>
@@ -230,6 +230,11 @@ const welcomeStatus = byId('welcome-status');
 const retry = byId('retry');
 const skip = byId('skip');
 const emailPattern = /^[a-z0-9][a-z0-9._+-]*@(nevatom|panovatech)\.ru$/i;
+const invalidEmailMessage = 'Введите свою рабочую почту полностью.';
+const startErrorMessages = new Map([
+  ['Введите рабочую почту @nevatom.ru или @panovatech.ru.', invalidEmailMessage],
+  ['Введите фамилию и имя буквами.', 'Проверьте текст ещё раз.'],
+]);
 const answerList = byId('answers');
 let game;
 let busy = false;
@@ -290,7 +295,7 @@ start.addEventListener('submit', async event => {
   if (startButton.disabled) return;
   const email = nameInput.value.trim().replace(/^\*+\s*/, '');
   if (email.length > 254 || !emailPattern.test(email)) {
-    nameInput.setCustomValidity('Введите рабочую почту @nevatom.ru или @panovatech.ru.');
+    nameInput.setCustomValidity(invalidEmailMessage);
     nameInput.reportValidity();
     return;
   }
@@ -304,9 +309,7 @@ start.addEventListener('submit', async event => {
       startId, email, participantName.value);
     if (response.identity) {
       participantName.hidden = false;
-      welcomeStatus.textContent = response.identity === 'missing'
-        ? 'Не нашли вашу почту в списке. Введите имя и фамилию, чтобы начать игру.'
-        : 'В списке несколько совпадений. Введите имя и фамилию как в рабочем справочнике.';
+      welcomeStatus.textContent = 'Упс… Не узнали вас. Пожалуйста, введите свои имя и фамилию, чтобы начать игру.';
       return;
     }
     game = response;
@@ -314,7 +317,8 @@ start.addEventListener('submit', async event => {
     byId('game-screen').hidden = false;
     render();
   } catch (error) {
-    welcomeStatus.textContent = error.message || 'Игра пока недоступна. Попробуйте ещё раз.';
+    welcomeStatus.textContent = startErrorMessages.get(error.message) || error.message
+      || 'Пока игра недоступна. Попробуйте ещё раз позднее.';
   } finally {
     busy = false;
     nameInput.disabled = false;
@@ -354,7 +358,7 @@ function countdown() {
   const end = performance.now() + seconds * 1000;
   overlay.hidden = false;
   byId('round-result').textContent = game.reason === 'skip' ? 'Вопрос пропущен'
-    : game.misses === 3 ? 'Три промаха. Раунд завершён!' : 'Все ответы открыты!';
+    : game.misses === 3 ? 'Три промаха. Раунд завершён.' : 'Все ответы открыты!';
   status.textContent = 'Оставшиеся ответы показаны на табло.';
   const timer = byId('countdown');
   const bar = byId('timer');
