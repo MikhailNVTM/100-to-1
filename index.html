@@ -409,7 +409,37 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 @media (max-width: 600px) {
   body { padding-bottom: 56px; }
 }
-</style></head><body><div class="game-tools" id="game-tools">
+.egg-trigger {
+  position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%;
+  padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer;
+}
+.egg-trigger:focus-visible { outline: 2px solid #fff4bc; outline-offset: -3px; }
+.answer.egg-departed[aria-expanded=false] .flap-card { visibility: hidden; }
+.egg-bubble {
+  position: fixed; z-index: 25; width: max-content; max-width: min(290px, calc(100vw - 24px));
+  transform: translate(-50%, -100%); pointer-events: none; text-align: center;
+  padding: 10px 14px; border: 1px solid #d6a86a; border-radius: 12px;
+  color: #fff1ca; background: #12223a; box-shadow: 0 6px 20px #0007;
+  font: 650 14px/1.35 system-ui, sans-serif;
+}
+.egg-bubble::after {
+  content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 7px solid transparent; border-bottom: 0; border-top-color: #d6a86a;
+}
+.egg-flight {
+  position: fixed; z-index: 24; display: grid; place-items: center; pointer-events: none;
+  border-radius: 4px; background: repeating-linear-gradient(90deg, #edbf6c 0 4%, #f8d98b 4% 8%);
+  border: 1px solid #876331; color: #ffedc5; box-shadow: 0 7px 18px #0007;
+  font: 800 clamp(16px, 3dvh, 30px)/1 system-ui, sans-serif;
+}
+.egg-flight strong { background: #bb3136; height: 100%; padding: 0 .45em; display: grid; place-items: center; }
+.egg-wing { position: absolute; top: 50%; width: clamp(29px, 7vw, 82px); transform-origin: right center; }
+.egg-wing svg { display: block; width: 100%; }
+.egg-wing-left { right: calc(100% - 5px); animation: egg-flap .18s ease-in-out infinite alternate; }
+.egg-wing-right { left: calc(100% - 5px); transform: scaleX(-1); transform-origin: center; }
+.egg-wing-right svg { transform-origin: right center; animation: egg-flap .18s ease-in-out infinite alternate; }
+@keyframes egg-flap { from { transform: translateY(-45%) rotate(-24deg); } to { transform: translateY(-45%) rotate(18deg); } }
+</style></head><body><div class="egg-bubble" id="egg-bubble" role="status" hidden></div><div class="game-tools" id="game-tools">
 <button type="button" class="rules-toggle" id="rules-toggle" aria-label="Как играть" aria-haspopup="dialog" aria-controls="tour-layer" hidden disabled>
   <span class="rules-symbol" aria-hidden="true">?</span><span class="rules-label" aria-hidden="true">Как играть</span>
 </button>
@@ -498,6 +528,8 @@ const retry = byId('retry');
 const skip = byId('skip');
 const rulesButton = byId('rules-toggle');
 const answerList = byId('answers');
+const eggBubble = byId('egg-bubble');
+let eggClicks = 0, eggRound, eggTimer, eggFlight;
 let game;
 let busy = false;
 let startId;
@@ -645,6 +677,7 @@ function syncControls() {
   skip.disabled = input.disabled;
   rulesButton.hidden = !game || byId('game-screen').hidden;
   rulesButton.disabled = input.disabled;
+  syncEggButtons();
 }
 nameInput.addEventListener('input', () => {
   startId = null;
@@ -713,7 +746,14 @@ function ensureRows(){
  answerList.replaceChildren(...Array.from({length:6},(_,i)=>{
   const row=document.createElement('div');row.className='answer instant';row.setAttribute('aria-expanded','false');
   row.innerHTML='<div class="flap-card"><div class="flap-face flap-front"><span class="number"></span></div><div class="flap-face flap-back" aria-hidden="true"><span class="middle"><span class="word"></span></span><span class="points"><span></span></span></div></div>';
-  row.querySelector('.number').textContent=i+1;return row;
+  row.querySelector('.number').textContent=i+1;
+  const trigger = document.createElement('button');
+  trigger.className = 'egg-trigger';
+  trigger.type = 'button';
+  trigger.setAttribute('aria-label', 'Закрытая плашка ' + (i + 1));
+  trigger.hidden = true;
+  row.append(trigger);
+  return row;
  }));
 }
 function paintRows(slots,{instant=false,stagger=false}={}){
@@ -732,11 +772,18 @@ function paintRows(slots,{instant=false,stagger=false}={}){
  return reducedFlips.matches||instant||!changed?0:FLIP_MS+(stagger?(changed-1)*FLIP_STAGGER:0);
 }
 function render({instant=false}={}) {
+  if (eggRound !== game.round) {
+    eggRound = game.round;
+    for (const row of answerList.children) row.classList.remove('egg-departed');
+    stopEggEffects();
+  }
+  if (game.closed) stopEggEffects();
   byId('board-round').textContent=game.round;
   if (!game.closed) watchRound();
   byId('question').textContent = game.title;
   updateScore(game.score);
   paintRows(game.slots,{instant,stagger:game.closed});
+  syncEggButtons();
   const strikes = game.reason === 'timeout' ? 0 : game.misses;
   document.querySelectorAll('.strike').forEach((lamp, index) => lamp.classList.toggle('lit', index < strikes));
   byId('strikes').setAttribute('aria-label', 'Промахи: ' + strikes + ' из 3');
@@ -747,6 +794,74 @@ function render({instant=false}={}) {
     : outcome?.outcome === 'miss' ? 'Такого ответа нет на табло.' : '';
   if (game.closed) countdown();
 }
+
+function syncEggButtons() {
+  const disabled = eggClicks >= 3 || input.disabled;
+  for (const row of answerList.children) {
+    row.querySelector('.egg-trigger').hidden = disabled || row.getAttribute('aria-expanded') === 'true';
+  }
+}
+
+function stopEggEffects() {
+  clearTimeout(eggTimer);
+  eggBubble.hidden = true;
+  eggFlight?.remove();
+  eggFlight = null;
+}
+
+function showEggBubble(row, message) {
+  const bounds = row.getBoundingClientRect();
+  eggBubble.style.top = Math.max(bounds.top - 8, 76) + 'px';
+  const inset = Math.min(157, innerWidth / 2);
+  eggBubble.style.left = Math.max(inset, Math.min(innerWidth - inset, (bounds.left + bounds.right) / 2)) + 'px';
+  eggBubble.textContent = message;
+  eggBubble.hidden = false;
+  eggTimer = setTimeout(() => { eggBubble.hidden = true; }, 1800);
+}
+
+function flyEgg(row) {
+  row.classList.add('egg-departed');
+  if (reducedFlips.matches) {
+    showEggBubble(row, 'Плашка улетела!');
+    return;
+  }
+  const bounds = row.getBoundingClientRect();
+  const copy = document.createElement('div');
+  copy.className = 'egg-flight';
+  copy.setAttribute('aria-hidden', 'true');
+  const wing = '<svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66 38C51 11 25 4 3 6c5 11 14 16 24 19l-16-2c7 10 16 13 27 14l-11 2c13 7 28 7 39-1Z" fill="#fff3cf" stroke="#bc9463" stroke-width="2"/></svg>';
+  copy.innerHTML = '<span class="egg-wing egg-wing-left">' + wing + '</span><strong></strong><span class="egg-wing egg-wing-right">' + wing + '</span>';
+  copy.querySelector('strong').textContent = row.querySelector('.number').textContent;
+  Object.assign(copy.style, { left: bounds.left + 'px', top: bounds.top + 'px',
+    width: bounds.width + 'px', height: bounds.height + 'px' });
+  document.body.append(copy);
+  eggFlight = copy;
+  const flight = copy.animate([
+    { transform: 'translate(0, 0) rotate(0deg)', offset: 0 },
+    { transform: 'translate(-16px, -24px) rotate(-5deg)', offset: .24 },
+    { transform: 'translate(' + (innerWidth - bounds.left + 130) + 'px, ' + (-bounds.top - bounds.height - 110) + 'px) rotate(21deg)' },
+  ], { duration: 1050, easing: 'ease-in', fill: 'forwards' });
+  flight.onfinish = () => {
+    copy.remove();
+    if (eggFlight === copy) eggFlight = null;
+  };
+}
+
+answerList.addEventListener('click', event => {
+  const trigger = event.target.closest('.egg-trigger');
+  if (!trigger || trigger.hidden || input.disabled || eggClicks >= 3) return;
+  const row = trigger.closest('.answer');
+  if (row.getAttribute('aria-expanded') === 'true') return;
+  stopEggEffects();
+  eggClicks++;
+  if (eggClicks === 3) {
+    flyEgg(row);
+    syncEggButtons();
+    input.focus({ preventScroll: true });
+  } else {
+    showEggBubble(row, eggClicks === 1 ? 'Надо угадывать, так нечестно!' : 'Ну всё, хватит, это не по правилам.');
+  }
+});
 
 function showTimeBonus() {
   const badge = byId('timer-bonus');
@@ -989,6 +1104,10 @@ retry.addEventListener('click', () => {
 });
 function restart() {
   game = null;
+  eggClicks = 0;
+  eggRound = null;
+  for (const row of answerList.children) row.classList.remove('egg-departed');
+  stopEggEffects();
   countdownEpoch++;
   clearTimeout(ledTimer);
   clearTimeout(bonusTimer);
@@ -1065,6 +1184,7 @@ function positionTour(){
 }
 
 function openTour(remaining = 100000) {
+  stopEggEffects();
   clearTimeout(ledTimer);
   tourActive = true;
   tourIndex = 0;
