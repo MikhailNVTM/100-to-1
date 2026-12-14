@@ -156,8 +156,7 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
 .game-layout:has(.round-overlay:not([hidden])) .entry { display: none; }
 .round-overlay progress { width: 100%; accent-color: var(--green); }
 .feedback button { width: auto; height: auto; padding: 6px 12px; font-size: 1rem; }
-.entry .skip-button { flex: 0 0 auto; width: auto; height: clamp(30px,6.8dvh,66px); padding: 0 10px; font-size: clamp(13px, 2vw, 18px); }
-.welcome #welcome-status { margin: 10px 0 0; font-size: 1rem; }
+.welcome #welcome-status { margin: 10px auto 0; font-size: 1rem; }
 .finish { display: flex; flex-direction: column; gap: clamp(5px, 1.4dvh, 14px); padding: clamp(10px, 3dvh, 28px) clamp(12px, 3vw, 36px); }
 .finish h1, .finish h2 { margin: 0; }
 .welcome.finish p { margin: 0; max-width: none; font-size: 1rem; }
@@ -169,6 +168,73 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
 .leaderboard li span:last-child { white-space: nowrap; }
 .leaderboard:focus-visible { outline: 2px solid var(--dark-green); outline-offset: 2px; }
 @media(max-height:400px) { .finish { max-height: calc(100dvh - 12px); } .finish h1::after { display: none; } }
+
+.game-meta { align-items: center; }
+.score-card {
+  display: inline-flex; align-items: baseline; gap: .55em; padding: 5px 13px;
+  border: 1px solid #e6bf78; border-radius: 12px; background: linear-gradient(140deg, #fff4c9, #ffdb91);
+  color: #613108; box-shadow: 0 2px 0 #b66b2428;
+}
+.score-card strong { min-width: 2ch; text-align: right; font-size: 1.4em; font-variant-numeric: tabular-nums; }
+.score-card.counting { animation: score-glow .42s ease-out; }
+@keyframes score-glow { 30% { box-shadow: 0 0 0 5px #ed9b3650; } }
+.entry-row { position: relative; display: grid; gap: 7px; }
+.game-layout:has(.round-overlay:not([hidden])) .entry-row { display: none; }
+.skip-button {
+  justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: auto; height: auto; min-height: 36px; padding: 6px 12px; font-size: 1rem;
+  border-color: #b38354; background: #fff4df; color: #653715;
+}
+.skip-button:not(:disabled):hover { background: #ffe4ba; }
+.spinner {
+  flex: none; display: inline-block; width: 1em; height: 1em;
+  border: .14em solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+.submit-answer[aria-busy=true], .skip-button[aria-busy=true] { opacity: 1; }
+.submit-answer[aria-busy=true] svg { display: none; }
+.submit-answer .spinner { font-size: 21px; }
+.skip-button[aria-busy=true] .skip-label, .ranking-status[aria-busy=true] span:last-child { opacity: .7; }
+.ranking-status { display: flex; align-items: center; justify-content: center; gap: .6em; }
+.ranking { display: flex; flex-direction: column; min-height: 0; }
+.ranking-head, .leaderboard li {
+  display: grid; grid-template-columns: 3.2em minmax(0, 1fr) 4.5em;
+  gap: 10px; padding: 10px 12px; text-align: left;
+}
+.ranking-head { background: #f0dfc8; border-radius: 12px 12px 0 0; font-weight: bold; }
+.ranking-head span:last-child, .leaderboard li span:last-child { text-align: right; }
+.leaderboard li span:nth-child(2) { overflow-wrap: anywhere; }
+.leaderboard li:first-child { border-radius: 0; }
+.welcome.finish { width: min(840px, 92vw); }
+.welcome.finish #total { font-size: clamp(20px, 3.5dvh, 30px); font-weight: bold; }
+.finish #restart {
+  min-height: 48px; font-size: clamp(19px, 3dvh, 24px);
+  background: #a9470c; border-color: #893b0d; box-shadow: 0 3px 0 #893b0d45;
+}
+.finish #restart:hover { background: #8d3c09; }
+
+@media (min-width: 1024px) and (min-height: 580px) {
+  body:has(.game-layout:not([hidden])) { height: 100dvh; padding: 0; }
+  .game-layout {
+    width: min(920px, 65vw); height: min(920px, calc(100dvh - 24px));
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .game-layout .board { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .game-layout h1 { font-size: clamp(20px, min(3vw, 4.05dvh), 40px); }
+  .answers { grid-auto-rows: minmax(0, 1fr); grid-template-rows: none; }
+  .answers .answer { min-height: 0; }
+  .game-layout .strike { width: clamp(24px, 5dvh, 52px); height: clamp(24px, 5dvh, 52px); }
+  .skip-button {
+    position: absolute; top: 50%; left: calc(100% + 12px); transform: translateY(-50%);
+    width: max-content; max-width: calc((100vw - min(920px, 65vw)) / 2 - 22px);
+  }
+  .skip-button:not(:disabled):active { transform: translateY(-50%); }
+}
+@media (max-height: 579px) {
+  .welcome.finish { max-height: none; }
+  .finish .leaderboard { max-height: 55dvh; }
+}
 
 </style>
 </head>
@@ -186,7 +252,7 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
 </main>
 <div class="game-layout" id="game-screen" hidden>
 <main class="board">
-<div><div class="game-meta"><span id="round-label"></span><strong id="score"></strong></div><h1 id="question"></h1></div>
+<div><div class="game-meta"><span id="round-label"></span><span class="score-card" id="score-card">Баллы <strong id="score">0</strong></span></div><h1 id="question"></h1></div>
 <div class="answers" id="answers"></div>
 <div class="strikes" id="strikes" role="img" aria-label="Промахи: 0 из 3">
   <span class="strike"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9L31 31M31 9L9 31" fill="none"/></svg></span>
@@ -194,12 +260,16 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
   <span class="strike"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9L31 31M31 9L9 31" fill="none"/></svg></span>
 </div>
 </main>
+<div class="entry-row">
 <form class="entry" id="answer-form" autocomplete="off">
-  <input id="user-answer" maxlength="160" type="text" placeholder="Введите ваш ответ…" aria-label="Ваш ответ" autocomplete="off" spellcheck="false" enterkeyhint="send">
+  <input id="user-answer" maxlength="160" type="text" placeholder="Введите ответ" aria-label="Ваш ответ" autocomplete="off" spellcheck="false" enterkeyhint="send">
   <button class="submit-answer" id="submit-answer" type="submit" aria-label="Отправить ответ (Enter)" title="Отправить ответ (Enter)" disabled>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v8a3 3 0 0 1-3 3H4M10 10l-6 6 6 6"/></svg>
+    <span class="spinner" aria-hidden="true" hidden></span>
   </button>
-<button type="button" class="start-button skip-button" id="skip">Пропустить</button></form>
+</form>
+<button type="button" class="start-button skip-button" id="skip"><span class="spinner" aria-hidden="true" hidden></span><span class="skip-label">Пропустить вопрос</span></button>
+</div>
 <div class="feedback"><span id="game-status" role="status"></span> <button type="button" class="start-button" id="retry" hidden>Повторить отправку</button></div>
 <div id="round-overlay" class="round-overlay" hidden>
   <strong id="round-result" role="status"></strong>
@@ -212,9 +282,12 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
   <p id="total"></p><p id="saved"></p>
   <button type="button" class="start-button" id="restart">Сыграть ещё раз</button>
   <h2 id="leaderboard-title">Таблица лидеров</h2>
-  <p id="leaderboard-status" role="status" hidden></p>
+  <p class="ranking-status" id="leaderboard-status" role="status" hidden><span class="spinner" aria-hidden="true" hidden></span><span id="leaderboard-message"></span></p>
   <button type="button" class="start-button" id="leaderboard-retry" hidden>Обновить рейтинг</button>
-  <ol class="leaderboard" id="leaderboard" aria-labelledby="leaderboard-title" tabindex="0" hidden></ol>
+  <div class="ranking" id="ranking" hidden>
+    <div class="ranking-head"><span>Место</span><span>Имя</span><span>Баллы</span></div>
+    <ol class="leaderboard" id="leaderboard" aria-labelledby="leaderboard-title" tabindex="0"></ol>
+  </div>
 </main>
 <script>
 const byId = id => document.getElementById(id);
@@ -240,6 +313,7 @@ let game;
 let busy = false;
 let startId;
 let pending;
+let scoreFrame;
 
 async function invoke(method, progress, ...args) {
   for (let retry = 0; ; retry++) {
@@ -331,7 +405,7 @@ start.addEventListener('submit', async event => {
 function render() {
   byId('question').textContent = game.title;
   byId('round-label').textContent = 'Вопрос ' + game.round + ' из ' + game.count;
-  byId('score').textContent = 'Баллы: ' + game.score;
+  updateScore(game.score);
   answerList.replaceChildren();
   game.slots.forEach((slot, position) => {
     const row = document.createElement('div');
@@ -348,8 +422,34 @@ function render() {
   const outcome = game.outcome;
   status.textContent = outcome?.outcome === 'hit' ? 'Засчитано: ' + outcome.label + ' (+' + outcome.points + ')'
     : outcome?.outcome === 'repeat' ? 'Этот ответ уже открыт.'
-    : outcome?.outcome === 'miss' ? 'Такого ответа нет на табло.' : 'Введите один ответ.';
+    : outcome?.outcome === 'miss' ? 'Такого ответа нет на табло.' : 'Введите ответ';
   if (game.closed) countdown();
+}
+
+function updateScore(target) {
+  const score = byId('score');
+  const card = byId('score-card');
+  const initial = Number(score.textContent);
+  cancelAnimationFrame(scoreFrame);
+  card.classList.remove('counting');
+  if (target <= initial || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    score.textContent = target;
+    return;
+  }
+  const startTime = performance.now();
+  const tick = now => {
+    const progress = Math.min(1, (now - startTime) / 420);
+    score.textContent = Math.round(initial + (target - initial) * (1 - (1 - progress) ** 2));
+    if (progress < 1) scoreFrame = requestAnimationFrame(tick);
+    else card.classList.remove('counting');
+  };
+  card.classList.add('counting');
+  scoreFrame = requestAnimationFrame(tick);
+}
+
+function showLoading(element, loading) {
+  element.setAttribute('aria-busy', String(loading));
+  element.querySelector('.spinner').hidden = !loading;
 }
 
 function countdown() {
@@ -395,11 +495,14 @@ function showFinal() {
 async function loadLeaderboard() {
   const finishedGame = game;
   const list = byId('leaderboard');
-  const message = byId('leaderboard-status');
+  const ranking = byId('ranking');
+  const statusBox = byId('leaderboard-status');
+  const message = byId('leaderboard-message');
   const reload = byId('leaderboard-retry');
   reload.hidden = true;
-  list.hidden = true;
-  message.hidden = false;
+  ranking.hidden = true;
+  statusBox.hidden = false;
+  showLoading(statusBox, true);
   message.textContent = 'Загружаем рейтинг…';
   try {
     const rows = await invoke('leaderboard', () => {}, finishedGame.id);
@@ -414,27 +517,31 @@ async function loadLeaderboard() {
         row.className = 'own-result';
         row.setAttribute('aria-current', 'true');
       }
-      for (const text of ['№ ' + place, own ? label + ' (вы)' : label, score + ' б.']) {
+      for (const text of ['№ ' + place, own ? label + ' (вы)' : label, score]) {
         const cell = document.createElement('span');
         cell.textContent = text;
         row.append(cell);
       }
       return row;
     }));
-    message.hidden = true;
-    list.hidden = false;
+    statusBox.hidden = true;
+    ranking.hidden = false;
     list.scrollTop = 0;
   } catch (error) {
     if (game !== finishedGame) return;
     message.textContent = 'Рейтинг не загрузился. Ваш результат сохранён.';
     reload.hidden = false;
+  } finally {
+    if (game === finishedGame) showLoading(statusBox, false);
   }
 }
 
 async function send(action, value) {
   if (busy) return;
   pending ||= { action, value: value || '', requestId: crypto.randomUUID(), sends: 0 };
+  const activeButton = pending.action === 'skip' ? skip : button;
   busy = true;
+  showLoading(activeButton, true);
   retry.hidden = true;
   syncControls();
   status.textContent = 'Проверяем…';
@@ -454,6 +561,7 @@ async function send(action, value) {
     retry.focus();
   } finally {
     busy = false;
+    showLoading(activeButton, false);
     syncControls();
     if (!input.disabled) input.focus();
   }
@@ -470,6 +578,7 @@ retry.addEventListener('click', () => {
 });
 function restart() {
   game = null;
+  updateScore(0);
   startId = null;
   pending = null;
   retry.textContent = 'Повторить отправку';
