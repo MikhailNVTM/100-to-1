@@ -667,7 +667,8 @@ async function invoke(method, progress, ...args) {
     }
     if (retry >= 2) throw new Error('Сервер пока не ответил. Можно повторить запрос.');
     progress('Повторяем запрос…');
-    await new Promise(resolve => setTimeout(resolve, (retry + 1) * 400 + Math.random() * 400));
+    const delay = 450 * 2 ** retry;
+    await new Promise(resolve => setTimeout(resolve, delay + Math.random() * delay * 3));
   }
 }
 
