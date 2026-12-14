@@ -266,11 +266,46 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
   .finish .leaderboard { max-height: 55dvh; }
 }
 
+.sound-control {
+  position: fixed; z-index: 4; top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px;
+  border: 1px solid #e4ba92; border-radius: 999px;
+  background: #fff9ee; color: var(--dark-green);
+  box-shadow: 0 3px 12px #62472d29;
+}
+.sound-toggle {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer;
+}
+.sound-toggle:hover { background: #f0dfc8; }
+.sound-toggle:focus-visible, .sound-control input:focus-visible { outline: 2px solid var(--dark-green); outline-offset: 3px; }
+.sound-toggle svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sound-toggle[aria-pressed=false] .sound-off, .sound-toggle[aria-pressed=true] .sound-on { display: none; }
+.sound-control input { width: clamp(56px, 8vw, 104px); margin: 0; accent-color: var(--dark-green); cursor: pointer; }
+.sound-control:has([aria-pressed=true]) input { opacity: .58; }
+@media (max-width: 1023px) {
+  body { padding-top: 58px; }
+  .welcome.finish { max-height: calc(100dvh - 72px); }
+}
+@media (max-width: 1023px) and (max-height: 579px) {
+  .welcome.finish { max-height: none; }
+}
 </style>
 </head>
 <body>
 <div class="decor" aria-hidden="true"></div>
 <div class="snow" id="snow" aria-hidden="true"></div>
+<div class="sound-control" role="group" aria-label="Звук игры">
+  <button type="button" class="sound-toggle" id="sound-toggle" aria-label="Без звука" aria-pressed="false" title="Выключить звук">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9h4l5-4v14l-5-4H4z"/>
+      <path class="sound-on" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>
+      <path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
+    </svg>
+  </button>
+  <input id="sound-volume" type="range" min="0" max="100" step="1" value="60" aria-label="Громкость звука">
+</div>
 <main class="welcome" id="welcome-screen" aria-labelledby="welcome-title">
   <h1 id="welcome-title">Новогодняя игра «100 к 1»</h1>
   <p>Добрый день! Приглашаем вас принять участие в новогодней игре «100 к 1». Введите свою рабочую почту – это нужно для входа и учёта вас в списке лидеров.</p>
@@ -351,6 +386,103 @@ let pending;
 let scoreFrame;
 let finalScoreFrame;
 let burstTimer;
+
+const soundFiles = new Map([
+  ['hit', 'correct_answer.mp3'],
+  ['repeat', 'same_answer.mp3'],
+  ['miss', 'wrong_answer.mp3'],
+]);
+const soundToggle = byId('sound-toggle');
+const soundVolume = byId('sound-volume');
+const soundBuffers = new Map();
+let volume = 60;
+let muted = false;
+let audioContext;
+let soundGain;
+let activeSound;
+let soundRequest = 0;
+
+try {
+  const saved = JSON.parse(localStorage.getItem('nevatom-game-sound'));
+  if (Number.isFinite(saved?.volume) && saved.volume > 0 && saved.volume <= 100) volume = saved.volume;
+  muted = saved?.muted === true;
+} catch {}
+
+function syncSound() {
+  soundToggle.setAttribute('aria-pressed', String(muted));
+  soundToggle.title = muted ? 'Включить звук' : 'Выключить звук';
+  soundVolume.value = muted ? 0 : volume;
+  if (soundGain) soundGain.gain.value = muted ? 0 : volume / 100;
+  if (muted) stopSound();
+}
+
+function saveSound() {
+  syncSound();
+  try { localStorage.setItem('nevatom-game-sound', JSON.stringify({ volume, muted })); } catch {}
+}
+
+soundToggle.addEventListener('click', () => {
+  muted = !muted;
+  saveSound();
+});
+soundVolume.addEventListener('input', () => {
+  const next = Number(soundVolume.value);
+  muted = next === 0;
+  if (!muted) volume = next;
+  saveSound();
+});
+syncSound();
+
+function stopSound() {
+  soundRequest++;
+  if (activeSound) {
+    activeSound.stop();
+    activeSound = null;
+  }
+}
+
+function prepareSound() {
+  if (muted) return;
+  try {
+    if (!audioContext) {
+      audioContext = new AudioContext();
+      soundGain = audioContext.createGain();
+      soundGain.connect(audioContext.destination);
+      soundGain.gain.value = volume / 100;
+    }
+    if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
+  } catch {}
+}
+
+async function playAnswerSound(outcome) {
+  const file = soundFiles.get(outcome);
+  if (!file || muted || !soundGain) return;
+  stopSound();
+  const request = soundRequest;
+  try {
+    if (!soundBuffers.has(file)) {
+      const buffer = fetch('./assets/' + file).then(response => {
+        if (!response.ok) throw new Error('Audio unavailable');
+        return response.arrayBuffer();
+      }).then(data => audioContext.decodeAudioData(data)).catch(error => {
+        soundBuffers.delete(file);
+        throw error;
+      });
+      soundBuffers.set(file, buffer);
+    }
+    const buffer = await soundBuffers.get(file);
+    if (request !== soundRequest || audioContext.state !== 'running') return;
+    const source = audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(soundGain);
+    source.onended = () => {
+      source.disconnect();
+      if (activeSound === source) activeSound = null;
+    };
+    source.start();
+    activeSound = source;
+  } catch {}
+}
 
 async function invoke(method, progress, ...args) {
   for (let retry = 0; ; retry++) {
@@ -625,6 +757,11 @@ async function loadLeaderboard() {
 async function send(action, value) {
   if (busy) return;
   pending ||= { action, value: value || '', requestId: crypto.randomUUID(), sends: 0 };
+  const isAnswer = pending.action === 'answer';
+  if (isAnswer) {
+    stopSound();
+    prepareSound();
+  }
   const activeButton = pending.action === 'skip' ? skip : button;
   busy = true;
   showLoading(activeButton, true);
@@ -637,6 +774,7 @@ async function send(action, value) {
     pending = null;
     input.value = '';
     render();
+    if (isAnswer) playAnswerSound(game.outcome?.outcome);
   } catch (error) {
     pending.sends += 3;
     status.textContent = error.message || 'Нет ответа от сервера. Повторите отправку.';
@@ -664,6 +802,7 @@ retry.addEventListener('click', () => {
 });
 function restart() {
   game = null;
+  stopSound();
   stopFinalScore();
   updateScore(0);
   startId = null;
