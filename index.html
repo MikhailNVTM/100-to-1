@@ -179,7 +179,8 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
   <h1 id="welcome-title">Новогодняя игра «100 к 1»</h1>
   <p>Добрый день! Приглашаем вас принять участие в новогодней игре «100 к 1». Введите рабочую почту @nevatom.ru или @panovatech.ru. Результат сохранится в таблице организатора.</p>
   <form class="start-form" id="start-form" autocomplete="off">
-    <input id="player-name" type="email" inputmode="email" maxlength="254" placeholder="Рабочая почта" aria-label="Рабочая почта" autocomplete="off" required enterkeyhint="go">
+    <input id="player-name" type="text" inputmode="email" maxlength="260" placeholder="Рабочая почта" aria-label="Рабочая почта" autocomplete="off" spellcheck="false" required enterkeyhint="go">
+    <input id="participant-name" type="text" maxlength="120" placeholder="Имя и фамилия" aria-label="Имя и фамилия" autocomplete="name" disabled hidden>
     <button class="start-button" id="start-button" type="submit" disabled>Начать</button>
   </form><p id="welcome-status" role="status"></p>
 </main>
@@ -219,6 +220,7 @@ body { height: auto; min-height: 100dvh; padding: 14px 0; }
 const byId = id => document.getElementById(id);
 const start = byId('start-form');
 const nameInput = byId('player-name');
+const participantName = byId('participant-name');
 const form = byId('answer-form');
 const input = byId('user-answer');
 const button = byId('submit-answer');
@@ -263,18 +265,31 @@ async function invoke(method, progress, ...args) {
 
 
 function syncControls() {
-  startButton.disabled = busy || !nameInput.value.trim();
+  participantName.disabled = busy || participantName.hidden;
+  startButton.disabled = busy || !nameInput.value.trim() || (!participantName.hidden && !participantName.value.trim());
   input.disabled = busy || Boolean(pending) || !game || game.closed;
   button.disabled = input.disabled || !input.value.trim();
   skip.disabled = input.disabled;
 }
-nameInput.addEventListener('input', () => { startId = null; nameInput.setCustomValidity(''); syncControls(); });
+function resetParticipantName() {
+  participantName.hidden = true;
+  participantName.value = '';
+  welcomeStatus.textContent = '';
+}
+nameInput.addEventListener('input', () => {
+  startId = null;
+  nameInput.setCustomValidity('');
+  resetParticipantName();
+  syncControls();
+});
+participantName.addEventListener('input', syncControls);
 input.addEventListener('input', syncControls);
 
 start.addEventListener('submit', async event => {
   event.preventDefault();
   if (startButton.disabled) return;
-  if (!emailPattern.test(nameInput.value.trim())) {
+  const email = nameInput.value.trim().replace(/^\*+\s*/, '');
+  if (email.length > 254 || !emailPattern.test(email)) {
     nameInput.setCustomValidity('Введите рабочую почту @nevatom.ru или @panovatech.ru.');
     nameInput.reportValidity();
     return;
@@ -285,7 +300,16 @@ start.addEventListener('submit', async event => {
   welcomeStatus.textContent = 'Запускаем игру…';
   try {
     startId ||= crypto.randomUUID();
-    game = await invoke('startGame', message => { welcomeStatus.textContent = message; }, startId, nameInput.value);
+    const response = await invoke('startParticipant', message => { welcomeStatus.textContent = message; },
+      startId, email, participantName.value);
+    if (response.identity) {
+      participantName.hidden = false;
+      welcomeStatus.textContent = response.identity === 'missing'
+        ? 'Не нашли вашу почту в списке. Введите имя и фамилию, чтобы начать игру.'
+        : 'В списке несколько совпадений. Введите имя и фамилию как в рабочем справочнике.';
+      return;
+    }
+    game = response;
     byId('welcome-screen').hidden = true;
     byId('game-screen').hidden = false;
     render();
@@ -296,6 +320,7 @@ start.addEventListener('submit', async event => {
     nameInput.disabled = false;
     syncControls();
     if (game && !game.closed) input.focus();
+    else if (!participantName.hidden) participantName.focus();
   }
 });
 
@@ -385,7 +410,7 @@ async function loadLeaderboard() {
         row.className = 'own-result';
         row.setAttribute('aria-current', 'true');
       }
-      for (const text of ['№ ' + place, own ? 'Вы' : label, score + ' б.']) {
+      for (const text of ['№ ' + place, own ? label + ' (вы)' : label, score + ' б.']) {
         const cell = document.createElement('span');
         cell.textContent = text;
         row.append(cell);
@@ -448,7 +473,7 @@ function restart() {
   byId('game-screen').hidden = true;
   byId('finish-screen').hidden = true;
   byId('welcome-screen').hidden = false;
-  welcomeStatus.textContent = '';
+  resetParticipantName();
   syncControls();
   nameInput.focus();
 }
