@@ -524,9 +524,13 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
     left: 9%; width: 82%; transform: none;
   }
 }
-.screen-shutters { position: fixed; z-index: 999; inset: 0; display: grid; overflow: hidden; perspective: 1000px; }
-.screen-shutters > i {
-  display: block; min-height: 0; border-top: 1px solid #638bbb;
+.screen-shutters { position: fixed; z-index: 999; inset: 0; display: grid; overflow: hidden; }
+.screen-shutter { position: relative; min-height: 0; perspective: 600px; }
+.screen-shutter-flap { position: absolute; inset: 0; transform-style: preserve-3d; }
+.screen-shutter-flap::after {
+  content: ''; position: absolute; inset: 0;
+  transform: rotateX(180deg); backface-visibility: hidden;
+  border-top: 1px solid #638bbb;
   background: linear-gradient(180deg, #345c86, #203b5e 48%, #172a46);
   box-shadow: inset 0 -2px #0e1e35;
 }
@@ -535,7 +539,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
   color: #f3f7ff; font: 900 clamp(54px, 13vw, 155px)/1 Arial, sans-serif;
   text-shadow: 0 3px 12px #0e1e35;
 }
-</style></head><body><div class="screen-shutters" id="screen-shutters" aria-hidden="true" hidden></div><div class="egg-bubble" id="egg-bubble" role="status" hidden></div><div class="game-tools" id="game-tools">
+</style></head><body><div class="egg-bubble" id="egg-bubble" role="status" hidden></div><div class="game-tools" id="game-tools">
 <button type="button" class="rules-toggle ranking-toggle" id="ranking-toggle" aria-expanded="false" aria-controls="start-ranking">Рейтинг</button>
 <button type="button" class="rules-toggle" id="rules-toggle" aria-label="Как играть" aria-haspopup="dialog" aria-controls="tour-layer" hidden disabled>
   <span class="rules-symbol" aria-hidden="true">?</span><span class="rules-label" aria-hidden="true">Как играть</span>
@@ -832,26 +836,30 @@ async function startRankedGame(choice = '') {
   welcomeStatus.textContent = 'Запускаем игру…';
   try {
     startId ||= crypto.randomUUID();
-    const result = await invoke('startStudioGame', message => { welcomeStatus.textContent = message; },
-      startId, name, choice);
-    if (result.existingNames?.length) {
-      nameOptions.replaceChildren(...result.existingNames.map(label => new Option(label, label)));
-      nameOptions.hidden = result.existingNames.length < 2;
-      nameCheck.hidden = false;
-      welcomeStatus.textContent = '';
-      return;
-    }
-    game = result;
-    nameCheck.hidden = true;
-    startRanking.hidden = true;
-    rankingToggle.setAttribute('aria-expanded', 'false');
-    await changeScreen(() => {
+    const startResponse = Promise.allSettled([
+      invoke('startStudioGame', message => { welcomeStatus.textContent = message; }, startId, name, choice),
+    ]);
+    await changeScreen(async () => {
+      const [response] = await startResponse;
+      if (response.status === 'rejected') throw response.reason;
+      const result = response.value;
+      if (result.existingNames?.length) {
+        nameOptions.replaceChildren(...result.existingNames.map(label => new Option(label, label)));
+        nameOptions.hidden = result.existingNames.length < 2;
+        nameCheck.hidden = false;
+        welcomeStatus.textContent = '';
+        return false;
+      }
+      game = result;
+      nameCheck.hidden = true;
+      startRanking.hidden = true;
+      rankingToggle.setAttribute('aria-expanded', 'false');
       byId('welcome-screen').hidden = true;
       byId('game-screen').hidden = false;
       render({instant: true});
       syncControls();
     });
-    openTour();
+    if (!byId('game-screen').hidden) openTour();
   } catch (error) {
     welcomeStatus.textContent = error.message || 'Пока игра недоступна. Попробуйте ещё раз позднее.';
   } finally {
@@ -1141,37 +1149,56 @@ function startLocalClock() {
 
 async function changeScreen(swap, titleText = '') {
   if (reducedFlips.matches || typeof Element.prototype.animate !== 'function') {
-    swap();
+    await swap();
     return;
   }
-  const shutters = byId('screen-shutters');
+  const shutters = document.createElement('div');
+  shutters.className = 'screen-shutters';
+  shutters.setAttribute('aria-hidden', 'true');
   const count = Math.max(4, Math.ceil(innerHeight / 150));
-  const slats = Array.from({ length: count }, () => document.createElement('i'));
-  shutters.replaceChildren(...slats);
   shutters.style.gridTemplateRows = 'repeat(' + count + ', minmax(0, 1fr))';
+  const flaps = Array.from({ length: count }, () => {
+    const slat = document.createElement('div');
+    slat.className = 'screen-shutter';
+    const flap = document.createElement('div');
+    flap.className = 'screen-shutter-flap';
+    slat.append(flap);
+    shutters.append(slat);
+    return flap;
+  });
+
+  const tools = byId('game-tools');
   stage.inert = true;
-  byId('game-tools').inert = true;
-  shutters.hidden = false;
-  const folded = { transform: 'rotateX(-82deg) scaleY(0)' };
-  const flat = { transform: 'scaleY(1.015)' };
-  const move = frames => Promise.all(slats.map((slat, index) =>
-    slat.animate(frames, { duration: 415, delay: index * 75, easing: 'ease-in-out', fill: 'both' }).finished));
+  tools.inert = true;
+  document.body.append(shutters);
+  const transparent = { transform: 'rotateX(0deg)' };
+  const closed = { transform: 'rotateX(180deg)' };
+  const flip = (from, to) => flaps.map((flap, index) => flap.animate([from, to], {
+    duration: FLIP_MS, delay: index * FLIP_STAGGER, easing: 'cubic-bezier(.36,.04,.22,1)', fill: 'both',
+  }));
+
   try {
-    await move([folded, flat]);
-    swap();
-    if (titleText) {
-      const title = document.createElement('strong');
-      title.textContent = titleText;
-      shutters.append(title);
-      await new Promise(resolve => setTimeout(resolve, 1900));
-      title.remove();
+    const closing = flip(transparent, closed);
+    await Promise.all(closing.map(animation => animation.finished));
+    try {
+      if (await swap() !== false) {
+        const title = document.createElement('strong');
+        if (titleText) {
+          title.textContent = titleText;
+          shutters.append(title);
+        }
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        title.remove();
+      }
+    } finally {
+      const opening = flip(closed, transparent);
+      closing.forEach(animation => animation.cancel());
+      await Promise.all(opening.map(animation => animation.finished));
     }
-    await move([flat, folded]);
   } finally {
-    shutters.hidden = true;
-    shutters.replaceChildren();
+    shutters.remove();
     stage.inert = false;
-    byId('game-tools').inert = false;
+    tools.inert = false;
   }
 }
 
