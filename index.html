@@ -491,10 +491,12 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 }
 .ranking-toggle { white-space: nowrap; }
 .start-ranking {
-  --ranking-gap: clamp(8px, 1.5vw, 24px);
+  --main-right: calc(var(--main-center) + var(--main-width) / 2);
+  --viewport-right: calc(50% + 50vw);
   position: absolute; z-index: 15; top: var(--main-top);
-  left: calc(var(--main-center) + var(--main-width) / 2 + var(--ranking-gap));
-  width: min(24vw, 430px, calc(50% + 50vw - var(--main-center) - var(--main-width) / 2 - var(--ranking-gap) - 12px));
+  left: calc((var(--main-right) + var(--viewport-right)) / 2);
+  transform: translateX(-50%);
+  width: min(24vw, 430px, calc(var(--viewport-right) - var(--main-right) - 24px));
   height: var(--main-height);
   display: flex; flex-direction: column; gap: 8px;
   padding: 14px; border: 1px solid #9a7951; border-radius: 12px;
@@ -519,19 +521,19 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
   }
   .start-ranking {
     top: calc(var(--main-top) + var(--main-height) + 12px);
-    left: 9%; width: 82%;
+    left: 9%; width: 82%; transform: none;
   }
 }
 .screen-shutters { position: fixed; z-index: 999; inset: 0; display: grid; overflow: hidden; perspective: 1000px; }
 .screen-shutters > i {
-  display: block; min-height: 0; border-top: 1px solid #fff2c0;
-  background: linear-gradient(180deg, #f8dc96, #dfaa57 60%, #a56a2c);
-  box-shadow: inset 0 -3px #694224;
+  display: block; min-height: 0; border-top: 1px solid #638bbb;
+  background: linear-gradient(180deg, #345c86, #203b5e 48%, #172a46);
+  box-shadow: inset 0 -2px #0e1e35;
 }
 .screen-shutters strong {
   position: absolute; inset: 0; display: grid; place-items: center;
-  color: #67261f; font: 900 clamp(54px, 13vw, 155px)/1 Arial, sans-serif;
-  text-shadow: 0 2px #fff3bc;
+  color: #f3f7ff; font: 900 clamp(54px, 13vw, 155px)/1 Arial, sans-serif;
+  text-shadow: 0 3px 12px #0e1e35;
 }
 </style></head><body><div class="screen-shutters" id="screen-shutters" aria-hidden="true" hidden></div><div class="egg-bubble" id="egg-bubble" role="status" hidden></div><div class="game-tools" id="game-tools">
 <button type="button" class="rules-toggle ranking-toggle" id="ranking-toggle" aria-expanded="false" aria-controls="start-ranking">Рейтинг</button>
@@ -560,7 +562,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 <main class="welcome" id="welcome-screen" aria-labelledby="welcome-title">
   <h1 id="welcome-title">Новогодняя игра «100 к 1»</h1>
   <p>Добрый день! Приглашаем вас принять участие в новогодней игре «100 к 1». Введите фамилию и имя, чтобы ваш результат появился в таблице лидеров.</p>
-  <form class="start-form" id="start-form" autocomplete="off">
+  <form class="start-form" id="start-form" autocomplete="off" novalidate>
     <input id="player-name" type="text" maxlength="120" placeholder="Фамилия и имя" aria-label="Фамилия и имя" autocomplete="off" spellcheck="false" required enterkeyhint="go">
     <button class="start-button" id="start-button" type="submit" disabled="disabled">Начать</button>
   </form><p id="welcome-status" role="status"></p>
@@ -787,7 +789,7 @@ async function invoke(method, progress, ...args) {
 
 
 function syncControls() {
-  startButton.disabled = busy || !nameCheck.hidden || !nameInput.value.trim();
+  startButton.disabled = busy || !nameCheck.hidden;
   byId('same-player').disabled = busy;
   byId('new-player').disabled = busy;
   rankingToggle.hidden = byId('welcome-screen').hidden;
@@ -801,6 +803,7 @@ function syncControls() {
 nameInput.addEventListener('input', () => {
   startId = null;
   nameCheck.hidden = true;
+  nameInput.removeAttribute('aria-invalid');
   welcomeStatus.textContent = '';
   syncControls();
 });
@@ -815,6 +818,13 @@ byId('new-player').addEventListener('click', () => startRankedGame('new'));
 
 async function startRankedGame(choice = '') {
   if (busy) return;
+  const name = nameInput.value.normalize('NFC').trim().replace(/\s+/g, ' ');
+  if (name.length > 120 || !/^\p{L}[\p{L}\p{M}'’.-]*(?: \p{L}[\p{L}\p{M}'’.-]*)+$/u.test(name)) {
+    welcomeStatus.textContent = 'Введите корректные фамилию и имя.';
+    nameInput.setAttribute('aria-invalid', 'true');
+    nameInput.focus();
+    return;
+  }
   prepareSound();
   busy = true;
   nameInput.disabled = true;
@@ -823,7 +833,7 @@ async function startRankedGame(choice = '') {
   try {
     startId ||= crypto.randomUUID();
     const result = await invoke('startStudioGame', message => { welcomeStatus.textContent = message; },
-      startId, nameInput.value, choice);
+      startId, name, choice);
     if (result.existingNames?.length) {
       nameOptions.replaceChildren(...result.existingNames.map(label => new Option(label, label)));
       nameOptions.hidden = result.existingNames.length < 2;
@@ -1076,9 +1086,24 @@ function countdown() {
     const animateQuestion = !reducedFlips.matches;
     if (animateQuestion) panel.classList.add('is-closed');
     const closeMs=paintRows(game.slots.map(()=>null),{stagger:true});
-    const nextRound = () => {
+    const nextRound = async () => {
       if (epoch !== countdownEpoch) return;
       overlay.hidden = true;
+      const number = byId('board-round');
+      const animateNumber = animateQuestion && typeof number.animate === 'function';
+      const face = { transform: 'perspective(450px) rotateX(0deg)' };
+      const turnNumber = (from, to) => number.animate([from, to], {
+        duration: 220, easing: 'ease-in-out', fill: 'both',
+      });
+      const flipOut = animateNumber
+        ? turnNumber(face, { transform: 'perspective(450px) rotateX(-90deg)' }) : null;
+      if (flipOut) {
+        await flipOut.finished;
+        if (epoch !== countdownEpoch) {
+          flipOut.cancel();
+          return;
+        }
+      }
       game = { ...game, round: game.round + 1, title: game.nextTitle, nextTitle: null,
         closed: false, reason: null, misses: 0, slots: game.slots.map(() => null), outcome: null };
       if (!animateQuestion) {
@@ -1088,6 +1113,13 @@ function countdown() {
       roundDeadline = null;
       render();
       syncControls();
+      if (flipOut) {
+        const flipIn = turnNumber({ transform: 'perspective(450px) rotateX(90deg)' }, face);
+        flipOut.cancel();
+        await flipIn.finished;
+        flipIn.cancel();
+        if (epoch !== countdownEpoch) return;
+      }
       panel.classList.remove('is-closed');
       setTimeout(() => {
         if (epoch === countdownEpoch) startLocalClock();
@@ -1107,32 +1139,33 @@ function startLocalClock() {
   if (!input.disabled) input.focus({ preventScroll: true });
 }
 
-async function changeScreen(swap) {
-  if (reducedFlips.matches) {
+async function changeScreen(swap, titleText = '') {
+  if (reducedFlips.matches || typeof Element.prototype.animate !== 'function') {
     swap();
     return;
   }
   const shutters = byId('screen-shutters');
   const count = Math.max(4, Math.ceil(innerHeight / 150));
   const slats = Array.from({ length: count }, () => document.createElement('i'));
-  const title = document.createElement('strong');
-  title.textContent = '100 к 1';
-  title.hidden = true;
-  shutters.replaceChildren(...slats, title);
+  shutters.replaceChildren(...slats);
   shutters.style.gridTemplateRows = 'repeat(' + count + ', minmax(0, 1fr))';
   stage.inert = true;
   byId('game-tools').inert = true;
   shutters.hidden = false;
-  const folded = { transform: 'scaleY(0)' };
+  const folded = { transform: 'rotateX(-82deg) scaleY(0)' };
   const flat = { transform: 'scaleY(1.015)' };
   const move = frames => Promise.all(slats.map((slat, index) =>
     slat.animate(frames, { duration: 415, delay: index * 75, easing: 'ease-in-out', fill: 'both' }).finished));
   try {
     await move([folded, flat]);
-    title.hidden = false;
     swap();
-    await new Promise(resolve => setTimeout(resolve, 1900));
-    title.hidden = true;
+    if (titleText) {
+      const title = document.createElement('strong');
+      title.textContent = titleText;
+      shutters.append(title);
+      await new Promise(resolve => setTimeout(resolve, 1900));
+      title.remove();
+    }
     await move([flat, folded]);
   } finally {
     shutters.hidden = true;
@@ -1150,7 +1183,7 @@ async function showFinal() {
     byId('final-score').textContent = '0';
     byId('saved').textContent = 'Результат сохранён. Попытка № ' + game.attempt + '.';
     loadLeaderboard();
-  });
+  }, '100 к 1');
   animateFinalScore(game.score);
   byId('finish-title').focus();
 }
