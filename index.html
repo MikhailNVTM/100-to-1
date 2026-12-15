@@ -166,7 +166,11 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
  .feedback{grid-row:5;grid-column:1/3;position:relative;top:auto;left:auto;transform:none;width:calc(100% - 24px);justify-self:center;align-self:center;min-height:20px;padding:3px 5px;font-size:11px;}
  .round-overlay{z-index:5;height:48px;min-height:0;font-size:12px;padding:3px;}.round-overlay strong{font-size:13px;}.round-overlay progress{height:4px;}
  .studio-sign{top:calc(var(--nav-h) + var(--head-h)*.24);width:25%;height:calc(var(--head-h)*.5);}.sign-num{font-size:24px;}.sign-sub{font-size:7px;}
- .welcome,.welcome.finish{top:calc(var(--nav-h) + var(--head-h));left:50%;width:82%;height:calc(var(--board-h) + 145px);max-height:none;transform:translateX(-50%);padding:16px 10px;gap:12px;background:linear-gradient(145deg,#305f8de8,#193d68f5);border:1px solid #668eb3;box-shadow:inset 0 0 10px #112d47b0;}
+ .studio-stage {
+   --main-top: calc(var(--nav-h) + var(--head-h));
+   --main-height: calc(var(--board-h) + 145px);
+ }
+ .welcome,.welcome.finish{top:var(--main-top);left:50%;width:82%;height:var(--main-height);max-height:none;transform:translateX(-50%);padding:16px 10px;gap:12px;background:linear-gradient(145deg,#305f8de8,#193d68f5);border:1px solid #668eb3;box-shadow:inset 0 0 10px #112d47b0;}
  .welcome h1{font-size:clamp(21px,6vw,32px);line-height:1.15;}.welcome p{font-size:14px;line-height:1.4;}.start-form{width:100%;gap:8px;}.start-form input,.start-form .start-button{min-height:44px;height:44px;font-size:16px;}.welcome #welcome-status{font-size:13px;}
  .welcome.finish{gap:5px;padding:8px 10px;justify-content:flex-start;}.finish h1{font-size:23px;}.finish h2{font-size:16px;}.finish-score-number{font-size:37px;}.finish-score-label{font-size:11px;}.finish #saved{font-size:12px;}.finish .start-button{font-size:13px;min-height:36px;padding:5px 12px;}.ranking-head,.leaderboard li{font-size:12px;padding:5px 6px;grid-template-columns:3em minmax(0,1fr) 3em;}
  .studio-stage:has(#game-screen[hidden]){min-height:max(100dvh,calc(var(--nav-h) + var(--head-h) + var(--board-h) + var(--floor-h) + var(--crowd-h)));}
@@ -210,7 +214,13 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 @media (aspect-ratio > 5/3) and (min-width: 951px), (aspect-ratio > 5/3) and (min-width: 761px) and (min-height: 521px){
  .studio-photo{background-position:center center;background-size:auto 100%;background-repeat:repeat-x;}
  .holiday-set{left:calc((177.6833dvh - 100vw)/2);right:auto;width:100vw;height:100%;background-size:auto 100%;background-position:center;background-repeat:no-repeat;}
- .board,.welcome,.welcome.finish{top:21.3013%;left:50.8742%;width:43.0832%;height:41.7151%;}
+ .studio-stage {
+   --main-top: 21.3013%;
+   --main-center: 50.8742%;
+   --main-width: 43.0832%;
+   --main-height: 41.7151%;
+ }
+ .board,.welcome,.welcome.finish{top:var(--main-top);left:var(--main-center);width:var(--main-width);height:var(--main-height);}
  .top-timer,.studio-sign{left:50.3122%;top:5.1034%;width:13.7367%;height:10.6507%;}
  .entry-row,.round-overlay{top:73.8890%;width:40%;height:6.2%;}
  .feedback{top:80.5456%;width:40%;}
@@ -481,12 +491,17 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 }
 .ranking-toggle { white-space: nowrap; }
 .start-ranking {
-  position: fixed; z-index: 15; top: max(66px, 12dvh); right: max(12px, 2vw);
-  display: flex; flex-direction: column; gap: 10px; width: min(24vw, 430px); max-height: 76dvh;
+  --ranking-gap: clamp(8px, 1.5vw, 24px);
+  position: absolute; z-index: 15; top: var(--main-top);
+  left: calc(var(--main-center) + var(--main-width) / 2 + var(--ranking-gap));
+  width: min(24vw, 430px, calc(50% + 50vw - var(--main-center) - var(--main-width) / 2 - var(--ranking-gap) - 12px));
+  height: var(--main-height);
+  display: flex; flex-direction: column; gap: 8px;
   padding: 14px; border: 1px solid #9a7951; border-radius: 12px;
   background: #101d30f5; color: #eef4ff; box-shadow: 0 8px 26px #020812a0;
   font: 500 14px/1.3 system-ui, sans-serif;
 }
+.start-ranking > :not(.leaderboard) { flex-shrink: 0; }
 .start-ranking h2 { margin: 0; color: #ffe2a6; font-size: 19px; }
 .start-ranking .ranking-head, .start-ranking li { grid-template-columns: 3.2em minmax(0,1fr) 4em; font-size: 14px; padding: 7px; color: #eef4ff; }
 .start-ranking .ranking-head { background: #274064; }
@@ -500,11 +515,11 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
 .name-check-actions button, .name-check select { flex: 1; min-height: 34px; font: inherit; }
 @media (max-aspect-ratio: 5/3), (max-width: 760px), (max-width: 950px) and (max-height: 520px) {
   .studio-stage:has(#start-ranking:not([hidden])) {
-    min-height: max(100dvh, calc(var(--nav-h) + var(--head-h) + var(--board-h) + 169px + min(46dvh, 360px)));
+    min-height: max(100dvh, calc(var(--main-top) + 2 * var(--main-height) + 24px));
   }
   .start-ranking {
-    position: absolute; width: 82%; max-height: min(46dvh, 360px);
-    top: calc(var(--nav-h) + var(--head-h) + var(--board-h) + 157px); right: 9%;
+    top: calc(var(--main-top) + var(--main-height) + 12px);
+    left: 9%; width: 82%;
   }
 }
 .screen-shutters { position: fixed; z-index: 999; inset: 0; display: grid; overflow: hidden; perspective: 1000px; }
@@ -1240,11 +1255,12 @@ function renderRankRows(list, rows, highlightOwn = false) {
   list.replaceChildren(fragment);
 }
 
-let publicRankRequest;
+let publicRankingStarted = false;
 rankingToggle.addEventListener('click', async () => {
   startRanking.hidden = !startRanking.hidden;
   rankingToggle.setAttribute('aria-expanded', String(!startRanking.hidden));
-  if (startRanking.hidden || publicRankRequest) return;
+  if (startRanking.hidden || publicRankingStarted) return;
+  publicRankingStarted = true;
   const message = byId('start-ranking-status');
   const list = byId('start-ranking-list');
   const headings = byId('start-ranking-head');
@@ -1252,8 +1268,7 @@ rankingToggle.addEventListener('click', async () => {
   message.textContent = 'Загружаем рейтинг…';
   list.hidden = headings.hidden = true;
   try {
-    publicRankRequest = invoke('leaderboard', () => {});
-    const rows = await publicRankRequest;
+    const rows = await invoke('leaderboard', () => {});
     if (rows.length) {
       renderRankRows(list, rows);
       list.hidden = headings.hidden = false;
@@ -1263,9 +1278,8 @@ rankingToggle.addEventListener('click', async () => {
       message.textContent = 'В рейтинге пока нет завершённых попыток.';
     }
   } catch {
+    publicRankingStarted = false;
     message.textContent = 'Рейтинг не загрузился. Откройте его ещё раз.';
-  } finally {
-    publicRankRequest = null;
   }
 });
 
