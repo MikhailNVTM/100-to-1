@@ -428,24 +428,21 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
   from { transform: translateY(-60%) rotate(-16deg) scaleX(.78); }
   to { transform: translateY(-60%) rotate(15deg) scaleX(1); }
 }
-.question-panel { perspective: 700px; min-width: 0; min-height: 0; }
+.question-panel { min-width: 0; min-height: 0; }
 .question-flap {
   position: relative; display: grid; height: 100%; min-width: 0; min-height: 0;
-  transform-style: preserve-3d; transition: transform var(--question-flip-ms, 940ms) cubic-bezier(.36,.04,.22,1);
 }
-.question-panel.is-closed .question-flap { transform: rotateX(180deg); }
 .board .question-panel h1,.question-cover {
   grid-area: 1 / 1; margin: 0; min-width: 0; min-height: 0;
   display: grid; place-items: center; text-align: center;
   border: 1px solid #9a7951; border-radius: 6px;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
 .board .question-panel h1 {
   background: linear-gradient(175deg, #27476b, #142945);
   color: #fff3d4; box-shadow: inset 0 1px #fff2d21c, 0 2px 6px #091a328c;
 }
 .question-cover {
-  transform: rotateX(180deg); position: absolute; inset: 0;
+  position: absolute; inset: 0;
   background: repeating-linear-gradient(90deg, #e9b65b 0 4%, #f5d789 4% 8%);
   color: #733628; font: 800 clamp(16px, 2.4dvh, 30px)/1 Arial, sans-serif;
 }
@@ -897,15 +894,14 @@ html.tv-switching .skin-picker{pointer-events:none;}
 
 
 /* ===== v29 / native-resolution console typography, single-surface shutters ===== */
-/* Shared animation fix: never display two coplanar faces at once. The hinge is
-   represented by a centre-line crop, not a nearly edge-on 3D raster. */
-.question-panel{perspective:none;overflow:hidden;}
-.question-panel .question-flap,.question-panel.is-closed .question-flap{transform:none;transform-style:flat;transition:none;}
-.board .question-panel h1,.question-cover{transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;}
+/* Paint one face at a time on the projected board. */
+.question-panel{overflow:hidden;}
 .question-panel .question-cover{display:none;}
 .question-panel.is-closed .question-cover{display:grid;}
 .question-panel.is-closed h1{visibility:hidden;}
 .answer .flap-card{overflow:hidden;}
+:root[data-skin="2"] #answers .word { display: inline-block; flex: none; max-width: none; white-space: nowrap; }
+:root[data-skin="2"] #answers .middle { min-width: 0; }
 :root[data-skin="2"] .answer .flap-back .middle,:root[data-skin="2"] .answer .flap-back .points{background:transparent;border:0;box-shadow:none;}
 /* Classic console uses native pixel dimensions with a unit-scale 2D shear.
    No perspective resampling, scaling or forced compositor layer. */
@@ -1325,7 +1321,6 @@ function watchRound() {
 
 const FLIP_MS=1060, FLIP_STAGGER=80;
 const QUESTION_FLIP_MS = 940;
-byId('question-panel').style.setProperty('--question-flip-ms', QUESTION_FLIP_MS + 'ms');
 const reducedFlips=matchMedia('(prefers-reduced-motion: reduce)');
 function ensureRows(){
  if(answerList.children.length===6)return;
@@ -1351,7 +1346,7 @@ function cancelRowFlip(row) {
 }
 function fitAnswer(word) {
   word.style.removeProperty('font-size');
-  if (!portraitMode.matches || !word.parentElement.clientWidth) return;
+  if ((!portraitMode.matches && currentSkin() !== '2') || !word.parentElement.clientWidth) return;
   const container = word.parentElement;
   const style = getComputedStyle(container);
   const available = container.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
@@ -1562,6 +1557,30 @@ function showLoading(element, loading) {
   element.querySelector('.spinner').hidden = !loading;
 }
 
+async function flipQuestion(closed) {
+  const panel = byId('question-panel');
+  const flap = panel.querySelector('.question-flap');
+  const full = { transform: 'scaleY(1)' };
+  const edge = { transform: 'scaleY(0)' };
+  const flipHalf = (from, to, easing) => flap.animate([from, to], {
+    duration: QUESTION_FLIP_MS / 2, easing, fill: 'both',
+  });
+
+  const outgoing = flipHalf(full, edge, 'ease-in');
+  try {
+    await outgoing.finished;
+    panel.classList.toggle('is-closed', closed);
+    const incoming = flipHalf(edge, full, 'ease-out');
+    try {
+      await incoming.finished;
+    } finally {
+      incoming.cancel();
+    }
+  } finally {
+    outgoing.cancel();
+  }
+}
+
 function countdown() {
   const overlay = byId('round-overlay');
   const epoch = ++countdownEpoch;
@@ -1585,15 +1604,14 @@ function countdown() {
     }
     if (game.complete) {overlay.hidden=true;showFinal();return;}
     timer.textContent='Следующий вопрос…';bar.value=0;
-    const panel = byId('question-panel');
-    const animateQuestion = !reducedFlips.matches;
-    if (animateQuestion) panel.classList.add('is-closed');
+    const animateQuestion = !reducedFlips.matches && typeof Element.prototype.animate === 'function';
+    const closingQuestion = animateQuestion ? flipQuestion(true) : Promise.resolve();
     const closeMs=paintRows(game.slots.map(()=>null),{stagger:true});
     const nextRound = async () => {
       if (epoch !== countdownEpoch) return;
       overlay.hidden = true;
       const number = byId('board-round');
-      const animateNumber = animateQuestion && typeof number.animate === 'function';
+      const animateNumber = animateQuestion;
       const face = { transform: 'perspective(450px) rotateX(0deg)' };
       const turnNumber = (from, to) => number.animate([from, to], {
         duration: 220, easing: 'ease-in-out', fill: 'both',
@@ -1623,14 +1641,11 @@ function countdown() {
         flipIn.cancel();
         if (epoch !== countdownEpoch) return;
       }
-      panel.classList.remove('is-closed');
-      setTimeout(() => {
-        if (epoch === countdownEpoch) startLocalClock();
-      }, QUESTION_FLIP_MS);
+      await flipQuestion(false);
+      if (epoch === countdownEpoch) startLocalClock();
     };
-    const closingMs = Math.max(closeMs, animateQuestion ? QUESTION_FLIP_MS : 0);
-    if (closingMs) setTimeout(nextRound, closingMs + 35);
-    else nextRound();
+    const closingAnswers = closeMs ? new Promise(resolve => setTimeout(resolve, closeMs + 35)) : Promise.resolve();
+    Promise.all([closingQuestion, closingAnswers]).then(nextRound);
   };
   tick();
 }
