@@ -1,6 +1,6 @@
 const gameplay = (() => {
-  const roundTime = 100000;
-  const bonusTime = 15000;
+  const roundTime = 60000;
+  const bonusTime = 10000;
 
   function createRound(question) {
     const matches = new Map();
