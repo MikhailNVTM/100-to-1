@@ -1016,7 +1016,7 @@ try {
 </main>
 <aside class="podium podium-right" id="finish-podium"><div class="podium-front"><div class="console-score"><span class="podium-caption">ВАШ СЧЁТ:</span><div class="score-card"><strong id="finish-podium-score">0</strong></div></div><div class="podium-action"><button type="button" class="start-button skip-button" id="restart"><span class="skip-label">Сыграть ещё раз</span><span class="skip-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4 4 4-4 4m5-8 4 4-4 4"></path></svg></span></button></div></div></aside>
 </div><!-- /finish-layout -->
-</div><div class="tour-layer" id="tour-layer" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-copy" hidden=""><svg class="tour-shade" id="tour-shade" aria-hidden="true" viewBox="0 0 1920 920"><defs><mask id="tour-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1920" height="920"><rect id="tour-mask-base" fill="white" x="0" y="0" width="1920" height="920"></rect><g id="tour-holes"></g></mask></defs><rect id="tour-dim" fill="#071322" fill-opacity=".82" mask="url(#tour-mask)" x="0" y="0" width="1920" height="920"></rect><g id="tour-outlines" fill="none" stroke="#ffdb91" stroke-width="2"></g></svg><section class="tour-card" id="tour-card"><h2 id="tour-title"></h2><p id="tour-copy"></p><div class="tour-actions"><button type="button" class="tour-dismiss" id="tour-dismiss">Пропустить инструкцию</button><button type="button" class="tour-next" id="tour-next">Далее →</button></div><div class="tour-dots" id="tour-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section></div></div><!-- /camera-scene -->
+</div><div class="tour-layer" id="tour-layer" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-copy" hidden=""><svg class="tour-shade" id="tour-shade" aria-hidden="true" viewBox="0 0 1920 920"><defs><mask id="tour-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1920" height="920"><rect id="tour-mask-base" fill="white" x="0" y="0" width="1920" height="920"></rect><g id="tour-holes"></g></mask></defs><rect id="tour-dim" fill="#071322" fill-opacity=".82" mask="url(#tour-mask)" x="0" y="0" width="1920" height="920"></rect><g id="tour-outlines" fill="none" stroke="#ffdb91" stroke-width="2"></g></svg><section class="tour-card" id="tour-card"><h2 id="tour-title"></h2><p id="tour-copy"></p><div class="tour-actions"><button type="button" class="tour-dismiss" id="tour-dismiss">Пропустить инструкцию</button><button type="button" class="tour-next" id="tour-next">Далее →</button></div><div class="tour-dots" id="tour-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></section></div></div><!-- /camera-scene -->
 <script src="./gameplay.js?v=22"></script><script>
 const byId = id => document.getElementById(id);
 const start = byId('start-form');
@@ -2115,8 +2115,9 @@ portraitMode.addEventListener('change', fitVisibleAnswers);
 
 
 
-// Four-step guided tour. All highlighted elements remain live and in their original positions.
+// Keep highlighted elements in their original positions during the guided tour.
 const tourSteps=[
+ {title:'Добрый день!',copy:'Это 100 к 1 в НЕВАТОМ. В этой игре нужно угадывать популярные ответы коллег на вопросы.',targets:[]},
  {title:'Время на ответ',copy:'На каждый вопрос даётся ' + (gameplay.roundTime / 1000) + ' секунд. Каждый новый правильный ответ добавляет ' + bonusSeconds + ' секунд. Когда время истечёт, откроются оставшиеся ответы и начнётся переход к следующему вопросу.',targets:['.top-timer']},
  {title:'Игровое табло',copy:'В игре 5 вопросов. Слева — номер текущего вопроса, вверху — его текст. Угадайте 6 самых популярных ответов. Справа отмечаются промахи: после третьей ошибки раунд завершается, а оставшиеся ответы открываются без начисления баллов.',targets:['.board']},
  {title:'История, счёт и пропуск',copy:'На мониторе истории видны ваши ответы за текущий раунд: зелёная галочка — верно, красный крестик — ошибка, жёлтая галочка — повтор. На стойке — общий счёт за игру и кнопка «Пропустить вопрос».',targets:['.round-history','.podium-right .podium-front']},
@@ -2140,7 +2141,12 @@ function positionTour(){
  const rects=tourRects().map(r=>({left:Math.max(3,r.left-6),top:Math.max(3,r.top-6),right:Math.min(W-3,r.right+6),bottom:Math.min(H-3,r.bottom+6)})).filter(r=>r.right>r.left&&r.bottom>r.top);
  rects.forEach(r=>{for(const [group,fill] of [[holes,'black'],[outlines,'none']]){const e=document.createElementNS(svgNS,'rect');Object.entries({x:r.left,y:r.top,width:r.right-r.left,height:r.bottom-r.top,rx:7,fill}).forEach(([k,v])=>e.setAttribute(k,v));group.append(e);}});
  const cw=tourCard.offsetWidth,ch=tourCard.offsetHeight,pad=12,gap=15;
- const a=rects[0]||{left:W/2,right:W/2,top:H/2,bottom:H/2};const minT=Math.min(...rects.map(r=>r.top),a.top),maxB=Math.max(...rects.map(r=>r.bottom),a.bottom);const mid=(a.left+a.right)/2;
+ if (!rects.length) {
+   tourCard.style.left = Math.max(pad, (W - cw) / 2) + 'px';
+   tourCard.style.top = Math.max(pad, (H - ch) / 2) + 'px';
+   return;
+ }
+ const a=rects[0];const minT=Math.min(...rects.map(r=>r.top),a.top),maxB=Math.max(...rects.map(r=>r.bottom),a.bottom);const mid=(a.left+a.right)/2;
  const candidates=[[mid-cw/2,maxB+gap],[mid-cw/2,minT-ch-gap],[a.right+gap,(a.top+a.bottom-ch)/2],[a.left-cw-gap,(a.top+a.bottom-ch)/2],[W/2-cw/2,(minT+maxB-ch)/2],[W/2-cw/2,pad],[W/2-cw/2,H-ch-pad],[pad,H/2-ch/2],[W-cw-pad,H/2-ch/2]];
  const clamp=(n,max)=>Math.max(pad,Math.min(n,Math.max(pad,max-pad)));let best=null;
  candidates.forEach(([x,y],i)=>{const l=clamp(x,W-cw),t=clamp(y,H-ch);const overlap=rects.reduce((sum,r)=>sum+Math.max(0,Math.min(l+cw,r.right+gap/2)-Math.max(l,r.left-gap/2))*Math.max(0,Math.min(t+ch,r.bottom+gap/2)-Math.max(t,r.top-gap/2)),0);const score=overlap*100+i*10+Math.abs(x-l)+Math.abs(y-t);if(!best||score<best.score)best={l,t,score};});
