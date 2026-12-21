@@ -32,7 +32,10 @@ const gameplay = (() => {
     if (round.opened.has(index)) return { outcome: 'repeat', label, points: 0 };
     round.opened.add(index);
     round.score += points;
-    if (round.opened.size === round.question.answers.length) round.reason = 'solved';
+    if (round.opened.size === round.question.answers.length) {
+      round.reason = 'solved';
+      round.score *= 2;
+    }
     return { outcome: 'hit', label, points };
   }
 

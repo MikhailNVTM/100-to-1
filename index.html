@@ -723,8 +723,6 @@ html.tv-switching .skin-picker{pointer-events:none;}
 :root[data-skin="2"] .answer .flap-front .number,:root[data-skin="2"] .egg-flight strong{background:var(--skin-red);color:#f1eab9;text-shadow:0 1px #882028;}
 :root[data-skin="2"] .flap-back{background:#090b1c;border-color:#dacb66;}
 :root[data-skin="2"] .flap-back .word,:root[data-skin="2"] .flap-back .points{color:#fff;}
-:root[data-skin="2"] .answer.revealed-only .flap-back{background:#491321;border-color:#d97271;}
-:root[data-skin="2"] .answer.revealed-only .flap-back .word,:root[data-skin="2"] .answer.revealed-only .flap-back .points{color:#ffdedc;}
 :root[data-skin="2"] .question-lamp{background:var(--skin-red);border-color:#ed796c;color:#e7dc78;box-shadow:inset 0 0 4px #861d29,0 2px 2px #233367;}
 :root[data-skin="2"] .side-label{color:#f0e8b3;}
 :root[data-skin="2"] .strike{background:#dece70;border-color:#ceb953;box-shadow:inset 0 1px 2px #eee5a7;}
@@ -837,6 +835,8 @@ html.tv-switching .skin-picker{pointer-events:none;}
 :root[data-skin="2"] .flap-back{background:#08090d;border-color:#74747d;box-shadow:inset 0 1px 1px #000;}
 :root[data-skin="2"] .answer .flap-back .word,:root[data-skin="2"] .answer .flap-back .points{color:#faf8ed;text-shadow:none;}
 :root[data-skin="2"] .answer .flap-back .points{background:transparent;border:0;box-shadow:none;}
+:root[data-skin="2"] .answer.revealed-only .flap-back{background:#65232d;border-color:#ff7f87;box-shadow:inset 0 0 0 1px #ff7f87;}
+:root[data-skin="2"] .answer.revealed-only .flap-back .word,:root[data-skin="2"] .answer.revealed-only .flap-back .points{color:#ffe3e0;}
 /* All secondary surfaces share this palette: welcome, ranking, results, onboarding, controls and notifications. */
 :root[data-skin="2"] .welcome,:root[data-skin="2"] .start-ranking,:root[data-skin="2"] .round-history,:root[data-skin="2"] .tour-layer{color:var(--classic-paper);}
 :root[data-skin="2"] .welcome p,:root[data-skin="2"] #finish-screen #saved,:root[data-skin="2"] .tour-card p,:root[data-skin="2"] .ranking-status,:root[data-skin="2"] .history-empty,:root[data-skin="2"] #game-screen .round-history .feedback{color:var(--classic-muted);}
@@ -1017,7 +1017,7 @@ try {
 <aside class="podium podium-right" id="finish-podium"><div class="podium-front"><div class="console-score"><span class="podium-caption">ВАШ СЧЁТ:</span><div class="score-card"><strong id="finish-podium-score">0</strong></div></div><div class="podium-action"><button type="button" class="start-button skip-button" id="restart"><span class="skip-label">Сыграть ещё раз</span><span class="skip-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4 4 4-4 4m5-8 4 4-4 4"></path></svg></span></button></div></div></aside>
 </div><!-- /finish-layout -->
 </div><div class="tour-layer" id="tour-layer" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-copy" hidden=""><svg class="tour-shade" id="tour-shade" aria-hidden="true" viewBox="0 0 1920 920"><defs><mask id="tour-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1920" height="920"><rect id="tour-mask-base" fill="white" x="0" y="0" width="1920" height="920"></rect><g id="tour-holes"></g></mask></defs><rect id="tour-dim" fill="#071322" fill-opacity=".82" mask="url(#tour-mask)" x="0" y="0" width="1920" height="920"></rect><g id="tour-outlines" fill="none" stroke="#ffdb91" stroke-width="2"></g></svg><section class="tour-card" id="tour-card"><h2 id="tour-title"></h2><p id="tour-copy"></p><div class="tour-actions"><button type="button" class="tour-dismiss" id="tour-dismiss">Пропустить инструкцию</button><button type="button" class="tour-next" id="tour-next">Далее →</button></div><div class="tour-dots" id="tour-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section></div></div><!-- /camera-scene -->
-<script src="./gameplay.js?v=21"></script><script>
+<script src="./gameplay.js?v=22"></script><script>
 const byId = id => document.getElementById(id);
 const start = byId('start-form');
 const nameInput = byId('player-name');
@@ -1965,6 +1965,7 @@ function playMove(action, value = '') {
   if (!game || game.closed || tourActive || roundDeadline === null) return;
   if (secondsLeft() === 0) action = 'timeout';
   const round = game.roundState;
+  const previousRoundScore = round.score;
   const outcome = gameplay.play(round, action, value);
   if (outcome.outcome !== 'repeat') {
     game.journal[game.round - 1].push(action === 'answer' ? [action, value] : [action]);
@@ -1973,7 +1974,7 @@ function playMove(action, value = '') {
   game.closed = Boolean(round.reason);
   game.misses = round.misses;
   game.outcome = outcome;
-  game.score += outcome.points;
+  game.score += round.score - previousRoundScore;
   game.slots = round.question.answers.map(({ text, points }, index) => {
     const earned = round.opened.has(index);
     return game.closed || earned ? { text, points, earned } : null;
