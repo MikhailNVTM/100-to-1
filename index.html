@@ -26,7 +26,7 @@
 }
 </style>
 <style id="game-styles">
-:root{--u:min(1vw,1.7778dvh);--gold:#ffda8a;--navy:#08172d;--blue:#193e72;--steel:#6086ac;--cream:#fff0c8;--orange:#ed6c05;--green:#009453;--dark-green:#00692f;color-scheme:dark;font-family:Arial,'Segoe UI',sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{height:100dvh;color:#f5f5f1;place-items:center;isolation:isolate}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.studio-sign{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:3;line-height:.9}.sign-num{font-weight:950;font-style:italic}.sign-num em{font-size:.64em;font-style:normal}.sign-sub{font-weight:800;letter-spacing:.23em}.game-layout{position:absolute;inset:0;z-index:1}.board{position:absolute;transform:translateX(-50%);display:grid}.board h1{margin:0;display:grid;place-items:center;text-align:center}.board-deck{min-height:0;display:grid}.board-side,.strikes{min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:calc(.55*var(--u));padding:calc(.25*var(--u)) 0}.question-lamp{display:grid;place-items:center}.answers{min-height:0;display:grid;grid-template-rows:repeat(6,minmax(0,1fr))}.answer{position:relative;display:grid;min-height:0;overflow:hidden;color:#fff;isolation:isolate}.answer:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(3.4*var(--u)),#58371674 calc(3.4*var(--u)) calc(3.4*var(--u) + 1px));pointer-events:none;z-index:-1}.number,.middle,.points{display:grid;place-items:center;min-width:0}.number{z-index:2;transition:opacity .15s}.word{visibility:hidden;opacity:0}.blank{display:none}.points{visibility:hidden;opacity:0}.answer[aria-expanded=true]{background:linear-gradient(180deg,#fff1bc,#e6ba64);color:#182a36;border-color:#f8d783;animation:open .24s ease-out}.answer[aria-expanded=true]:after{display:none}.answer[aria-expanded=true] .number{position:static;grid-column:1;grid-row:1;background:#b07731;color:#fff4d6;font-size:calc(1.55*var(--u));text-shadow:none}.answer[aria-expanded=true] .word,.answer[aria-expanded=true] .points{visibility:visible;opacity:1}.answer[aria-expanded=true] .points{background:#122c48;color:#ffe4a0;border-left:2px solid #a77c43}.answer.revealed-only[aria-expanded=true]{background:linear-gradient(#d5d8d8,#a9b5b9);border-color:#aab8c3;color:#263944}.answer.revealed-only[aria-expanded=true] .number,.answer.revealed-only[aria-expanded=true] .points{background:#536477;color:#e8e9df}.strike{min-height:0;display:grid;place-items:center}.strike svg{transition:opacity .25s}@keyframes open{from{transform:scaleY(.75);opacity:.65}to{transform:scaleY(1);opacity:1}}
+:root{--u:min(1vw,1.7778dvh);--gold:#ffda8a;--navy:#08172d;--blue:#193e72;--steel:#6086ac;--cream:#fff0c8;--orange:#ed6c05;--green:#009453;--dark-green:#00692f;color-scheme:dark;font-family:Arial,'Segoe UI',sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{height:100dvh;color:#f5f5f1;place-items:center;isolation:isolate}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.studio-sign{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:3;line-height:.9}.game-layout{position:absolute;inset:0;z-index:1}.board{position:absolute;transform:translateX(-50%);display:grid}.board h1{margin:0;display:grid;place-items:center;text-align:center}.board-deck{min-height:0;display:grid}.board-side,.strikes{min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:calc(.55*var(--u));padding:calc(.25*var(--u)) 0}.question-lamp{display:grid;place-items:center}.answers{min-height:0;display:grid;grid-template-rows:repeat(6,minmax(0,1fr))}.answer{position:relative;display:grid;min-height:0;overflow:hidden;color:#fff;isolation:isolate}.answer:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(3.4*var(--u)),#58371674 calc(3.4*var(--u)) calc(3.4*var(--u) + 1px));pointer-events:none;z-index:-1}.number,.middle,.points{display:grid;place-items:center;min-width:0}.number{z-index:2;transition:opacity .15s}.word{visibility:hidden;opacity:0}.blank{display:none}.points{visibility:hidden;opacity:0}.answer[aria-expanded=true]{background:linear-gradient(180deg,#fff1bc,#e6ba64);color:#182a36;border-color:#f8d783;animation:open .24s ease-out}.answer[aria-expanded=true]:after{display:none}.answer[aria-expanded=true] .number{position:static;grid-column:1;grid-row:1;background:#b07731;color:#fff4d6;font-size:calc(1.55*var(--u));text-shadow:none}.answer[aria-expanded=true] .word,.answer[aria-expanded=true] .points{visibility:visible;opacity:1}.answer[aria-expanded=true] .points{background:#122c48;color:#ffe4a0;border-left:2px solid #a77c43}.answer.revealed-only[aria-expanded=true]{background:linear-gradient(#d5d8d8,#a9b5b9);border-color:#aab8c3;color:#263944}.answer.revealed-only[aria-expanded=true] .number,.answer.revealed-only[aria-expanded=true] .points{background:#536477;color:#e8e9df}.strike{min-height:0;display:grid;place-items:center}.strike svg{transition:opacity .25s}@keyframes open{from{transform:scaleY(.75);opacity:.65}to{transform:scaleY(1);opacity:1}}
 /* Two physical studio consoles, not floating UI cards. */
 .podium{position:absolute;flex-direction:column;align-items:center}.podium-top{position:relative;width:100%;clip-path:polygon(10% 0,87% 0,100% 78%,97% 100%,3% 100%,0 78%);display:flex;align-items:center;justify-content:center;gap:7%}.podium-top i{height:18%;width:12%;border-radius:50%;background:#542f2f;box-shadow:0 2px 0 #f6cf93,0 -2px 2px #3a2326}.podium-top i:nth-child(2){background:#b24b35}.podium-front{flex-direction:column;justify-content:space-between}.score-card{min-height:0;flex:1;display:grid;place-items:center;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}.podium-trim{height:2px;width:89%;background:linear-gradient(90deg,transparent,#9bc7df,transparent)}.podium-brand{font-size:calc(1.1*var(--u));font-weight:900;color:#c5d5e0;letter-spacing:.15em}.skip-button{display:flex;align-items:center;justify-content:center;width:100%;padding:3px 4px;white-space:normal}.score-card.counting{animation:score-glow .42s ease-out}@keyframes score-glow{30%{box-shadow:0 0 12px #ffcf7e,inset 0 0 8px #e8aa4060}}
 .entry-row,.round-overlay{position:absolute;left:50%;transform:translateX(-50%);z-index:4}.entry{height:100%}.entry input,.start-form input{min-width:0;border:1px solid #7295b4;outline:none;padding:0 calc(.9*var(--u));border-radius:2px;box-shadow:inset 0 2px 5px #0006;transition:box-shadow .16s,border-color .16s}.entry input{flex:1}.entry input::placeholder,.start-form input::placeholder{color:#8da9c0}.entry input:focus,.start-form input:focus{border-color:#ffd483;box-shadow:0 0 0 2px #efbd654a,inset 0 2px 5px #0006}.submit-answer,.start-button{border:1px solid #ffe3a2;color:#251e1a;font-weight:800;transition:filter .15s,transform .15s}.submit-answer{display:grid;place-items:center}.submit-answer svg{width:48%;height:66%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.submit-answer:hover:not(:disabled),.start-button:hover:not(:disabled){filter:brightness(1.13);transform:translateY(-1px)}.submit-answer:active:not(:disabled),.start-button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outline:2px solid #fff4bf;outline-offset:3px}.feedback{position:absolute;left:50%;transform:translateX(-50%);text-align:center;display:flex;justify-content:center;align-items:center;gap:8px}.feedback button{font-size:.85em;padding:3px 6px}.round-overlay{display:grid;text-align:center}.round-overlay strong{color:var(--gold)}.round-overlay progress{width:100%;height:5px;accent-color:#f9c36f}.game-layout:has(.round-overlay:not([hidden])) .entry-row{display:none}.game-layout:has(.round-overlay:not([hidden])) .feedback{display:none}.spinner{flex:none;display:inline-block;width:1em;height:1em;border:.14em solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}.skip-button:not([aria-busy=true]) .spinner{display:none}.submit-answer[aria-busy=true] svg{display:none}@keyframes spin{to{transform:rotate(1turn)}}
@@ -37,7 +37,7 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .studio-photo{pointer-events:none}
 .studio-photo:after{content:"";position:absolute;inset:0}
-body:has(#game-screen:not([hidden])) .studio-sign{display:none}
+.studio-stage:has(#game-screen:not([hidden])) :is(.studio-sign,.studio-history-logo){display:none}
 .top-timer{position:absolute;transform:translateX(-50%);flex-direction:column;align-items:center;justify-content:center;}
 .timer-label{font-weight:700;line-height:1}
 .led-window{place-items:center}
@@ -62,8 +62,7 @@ body:has(#game-screen:not([hidden])) .studio-sign{display:none}
 
 
 
-.studio-sign{top:4.7%;left:50%;width:11.9%;height:9%;border:0;border-radius:0;background:transparent;box-shadow:none;transform:translateX(-50%);gap:calc(.2*var(--u));}
-.sign-num{font-size:calc(2.5*var(--u));color:#ffdc91;letter-spacing:-.04em;text-shadow:0 0 4px #f7bd4c;}.sign-sub{font-size:calc(.6*var(--u));color:#e4c28a;}
+.studio-sign{top:4.7%;left:50%;width:11.9%;height:9%;border:0;border-radius:0;background:transparent;box-shadow:none;transform:translateX(-50%);}
 /* Timer sits inside the actual black display, without a second bezel. */
 .top-timer{top:4.8%;left:50%;width:11.6%;height:8.9%;padding:0;gap:0;border:0;background:transparent;box-shadow:none;}
 .timer-label{font-size:calc(.49*var(--u));color:#deca98;letter-spacing:.15em;display:grid;place-items:center;}
@@ -159,7 +158,7 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
  .entry{padding:3px;gap:4px;}.entry input,.start-form input{font-size:16px;padding:0 8px;}.submit-answer{width:46px;}.submit-answer svg{width:23px;height:23px;}
  .feedback{grid-column:1/3;position:relative;top:auto;left:auto;transform:none;width:calc(100% - 24px);justify-self:center;align-self:center;min-height:20px;padding:3px 5px;font-size:11px;}
  .round-overlay{z-index:5;height:48px;min-height:0;font-size:12px;padding:3px;}.round-overlay strong{font-size:13px;}.round-overlay progress{height:4px;}
- .studio-sign{top:calc(var(--nav-h) + var(--head-h)*.24);width:25%;height:calc(var(--head-h)*.5);}.sign-num{font-size:24px;}.sign-sub{font-size:7px;}
+ .studio-sign{top:calc(var(--nav-h) + var(--head-h)*.24);width:25%;height:calc(var(--head-h)*.5);}
  .studio-stage {
    --main-top: calc(var(--nav-h) + var(--head-h));
    --main-height: calc(var(--board-h) + 145px);
@@ -501,8 +500,6 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
  .points{font-size:calc(1.48*var(--u));}
  .top-timer,.studio-sign{top:0;left:0;width:15%;height:10%;transform-origin:0 0;transform:none;background:transparent;}
  .timer-label{font-size:calc(.64*var(--u));}
- .sign-num{font-size:calc(3.0*var(--u));}
- .sign-sub{font-size:calc(.67*var(--u));}
  .timer-bonus{top:9%;left:43.7%;}
  .podium.podium-right{top:0;left:0;right:auto;width:22%;height:8.7%;transform-origin:0 0;transform:none;}
  .podium-right .podium-front{display:grid;grid-template-rows:1fr;gap:0;align-items:center;background:transparent;border:0;box-shadow:none;}
@@ -713,7 +710,7 @@ html.tv-switching .skin-picker{pointer-events:none;}
 :root[data-skin="2"] .skin-picker button[aria-pressed=true],:root[data-skin="2"] .start-button,:root[data-skin="2"] .skip-button,:root[data-skin="2"] .tour-next{background:var(--skin-button);color:#24204a;border-color:#e7d97e;box-shadow:0 2px 0 #a72e31,inset 0 1px 0 #efe8a8;}
 :root[data-skin="2"] .skip-button:hover:not(:disabled){box-shadow:0 2px 0 #a72e31,0 0 10px #e5d34c88;}
 :root[data-skin="2"] .sound-control input,:root[data-skin="2"] .round-overlay progress{accent-color:var(--skin-yellow);}
-:root[data-skin="2"] .sign-num,:root[data-skin="2"] .sign-sub,:root[data-skin="2"] .timer-label,:root[data-skin="2"] .podium-caption,:root[data-skin="2"] .score-card{color:var(--skin-yellow);text-shadow:0 0 3px #e4cf5166;}
+:root[data-skin="2"] .timer-label,:root[data-skin="2"] .podium-caption,:root[data-skin="2"] .score-card{color:var(--skin-yellow);text-shadow:0 0 3px #e4cf5166;}
 :root[data-skin="2"] #led-digits{filter:drop-shadow(0 0 1px #e5d86b99);}
 :root[data-skin="2"] #led-digits circle[fill="#fff3b0"]{fill:#e5d86b;}
 :root[data-skin="2"] #led-digits circle[fill="#282c31"]{fill:#1e301c;}
@@ -915,6 +912,14 @@ html.tv-switching .skin-picker{pointer-events:none;}
 }
 :root[data-skin="2"] .podium-right .skip-button:hover:not(:disabled),:root[data-skin="2"] .podium-right .skip-button:active:not(:disabled){filter:none;transform:none!important;}
 
+.studio-sign img{display:block;width:94%;height:90%;object-fit:contain;}
+.studio-history-logo{pointer-events:none;z-index:1;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;}
+.studio-history-logo img{display:block;width:54%;height:78%;object-fit:contain;opacity:.76;}
+@media (max-aspect-ratio:5/3), (max-width:760px), (max-width:950px) and (max-height:520px){
+ .studio-history-logo.round-history{position:absolute;top:calc(var(--main-top) + var(--board-h) + 159px);left:14px;height:105px;}
+ .studio-stage:has(#finish-layout:not([hidden])) .studio-history-logo{top:calc(var(--main-top) + var(--board-h) + 105px);}
+ .studio-stage:has(#start-ranking:not([hidden])) .studio-history-logo{top:calc(var(--nav-h) + var(--head-h)*.24);left:auto;right:9%;width:18%;height:calc(var(--head-h)*.5);padding:0;background:transparent;border:0;box-shadow:none;}
+}
 </style><script>
 try {
   if (localStorage.getItem('nevatom-game-skin') === '2') document.documentElement.dataset.skin = '2';
@@ -938,7 +943,8 @@ try {
   <input id="sound-volume" type="range" min="0" max="100" step="1" value="0" aria-label="Громкость звука">
 </div>
 </div>
-<div class="studio-stage"><div class="studio-photo" aria-hidden="true"></div><div class="mobile-art" aria-hidden="true"><div class="m-head"></div><div class="m-board"></div><div class="m-floor"></div><div class="m-crowd"></div></div><div class="studio-sign" aria-hidden="true"><span class="sign-num">100 <em>к</em> 1</span><span class="sign-sub">В НЕВАТОМ</span></div>
+<div class="studio-stage"><div class="studio-photo" aria-hidden="true"></div><div class="mobile-art" aria-hidden="true"><div class="m-head"></div><div class="m-board"></div><div class="m-floor"></div><div class="m-crowd"></div></div><div class="studio-sign" aria-hidden="true"><img src="./assets/nevatom-white.png" alt="" width="1205" height="280"></div>
+<div class="round-history studio-history-logo" aria-hidden="true"><img src="./assets/nevatom-symbol.png" alt="" width="923" height="580"></div>
 
 <aside class="start-ranking" id="start-ranking" aria-labelledby="start-ranking-title" hidden>
   <h2 id="start-ranking-title">Таблица лидеров</h2>
@@ -2044,15 +2050,16 @@ byId('leaderboard-retry').addEventListener('click', saveResult);
 // Four-point projective mapping. Coordinates are normalized to the original photograph.
 const portraitMode=matchMedia('(max-aspect-ratio: 5/3), (max-width: 760px), (max-width: 950px) and (max-height: 520px)');
 const stage=document.querySelector('.studio-stage');
+const timerQuad=[[472.73,43.12],[665.49,63.77],[665.49,139.77],[471.15,125.16]];
+const historyQuad=[[1025,340],[1376,307],[1376,487],[1025,478]];
 const sceneQuads = {
  '.board':[[240,160],[901,211],[901,558],[240,588]],
  '#welcome-screen':[[240,160],[901,211],[901,558],[240,588]],
  '#finish-screen':[[240,160],[901,211],[901,558],[240,588]],
- '.top-timer':[[472.73,43.12],[665.49,63.77],[665.49,139.77],[471.15,125.16]],
- '.studio-sign':[[472.73,43.12],[665.49,63.77],[665.49,139.77],[471.15,125.16]],
+ '.top-timer':timerQuad, '.studio-sign':timerQuad,
  '.podium-right':[[1100,546],[1445,578],[1445,648],[1100,602]],
  '#finish-podium':[[1100,546],[1445,578],[1445,648],[1100,602]],
- '.round-history':[[1025,340],[1376,307],[1376,487],[1025,478]],
+ '#game-screen .round-history':historyQuad, '.studio-history-logo':historyQuad,
 };
 // Skin-specific geometry: the background stays undistorted; the UI follows its screen surfaces.
 // Each quadrilateral is TL, TR, BR, BL in the 1648 x 928 reference coordinate system.
@@ -2064,7 +2071,7 @@ const classicSceneQuads={
  '.board':classicBoard, '#welcome-screen':classicBoard, '#finish-screen':classicBoard,
  '.top-timer':classicTimer, '.studio-sign':classicTimer,
  '.podium-right':classicPodium, '#finish-podium':classicPodium,
- '.round-history':classicHistory
+ '#game-screen .round-history':classicHistory, '.studio-history-logo':classicHistory
 };
 const perspectiveCache=new WeakMap();
 function fitConsole(el,quad,W,H,rw,rh){
@@ -2120,7 +2127,7 @@ const tourSteps=[
  {title:'Добрый день!',copy:'Это 100 к 1 в НЕВАТОМ. В этой игре нужно угадывать популярные ответы коллег на вопросы.',targets:[]},
  {title:'Время на ответ',copy:'На каждый вопрос даётся ' + (gameplay.roundTime / 1000) + ' секунд. Каждый новый правильный ответ добавляет ' + bonusSeconds + ' секунд. Когда время истечёт, откроются оставшиеся ответы и начнётся переход к следующему вопросу.',targets:['.top-timer']},
  {title:'Игровое табло',copy:'В игре 5 вопросов. Слева — номер текущего вопроса, вверху — его текст. Угадайте 6 самых популярных ответов. Справа отмечаются промахи: после третьей ошибки раунд завершается, а оставшиеся ответы открываются без начисления баллов.',targets:['.board']},
- {title:'История, счёт и пропуск',copy:'На мониторе истории видны ваши ответы за текущий раунд: зелёная галочка — верно, красный крестик — ошибка, жёлтая галочка — повтор. На стойке — общий счёт за игру и кнопка «Пропустить вопрос».',targets:['.round-history','.podium-right .podium-front']},
+ {title:'История, счёт и пропуск',copy:'На мониторе истории видны ваши ответы за текущий раунд: зелёная галочка — верно, красный крестик — ошибка, жёлтая галочка — повтор. На стойке — общий счёт за игру и кнопка «Пропустить вопрос».',targets:['#game-screen .round-history','.podium-right .podium-front']},
  {title:'Как отвечать',copy:'Введите один вариант ответа и нажмите Enter или кнопку со стрелкой. За новый правильный ответ начисляются баллы, а соответствующая планка открывается. Повторный ответ не приносит баллов и не считается ошибкой.',targets:['.entry-row']}
 ];
 let tourIndex=0, tourFrame=0;
