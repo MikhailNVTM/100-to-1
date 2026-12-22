@@ -902,6 +902,17 @@ html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-
  .studio-stage:has(#finish-layout:not([hidden])) .studio-history-logo{top:calc(var(--main-top) + var(--board-h) + 105px);}
  .studio-stage:has(#start-ranking:not([hidden])) .studio-history-logo{top:calc(var(--nav-h) + var(--head-h)*.24);left:auto;right:9%;width:18%;height:calc(var(--head-h)*.5);padding:0;background:transparent;border:0;box-shadow:none;}
 }
+.tree-garland-button,.tree-garland{display:none;}
+@media (aspect-ratio > 5/3) and (min-width:951px), (aspect-ratio > 5/3) and (min-width:761px) and (min-height:521px){
+ :root[data-skin="2"] .tree-garland-button{display:block;position:absolute;z-index:2;left:0;top:18.7%;width:12.15%;height:49%;margin:0;padding:0;border:0;background:transparent;clip-path:polygon(0 0,29% 0,58% 36%,72% 61%,100% 97%,62% 100%,0 100%);}
+ .tree-garland-button:focus-visible{outline:none;background:#fff3bd22;}
+ .tree-garland-button[aria-pressed="true"] + .tree-garland{display:block;position:absolute;z-index:2;inset:0;width:100%;height:100%;pointer-events:none;}
+ .tree-garland g{animation:tree-light 7s ease-in-out infinite alternate;}
+ .tree-garland g:nth-of-type(2){animation-delay:-2.3s;}
+ .tree-garland g:nth-of-type(3){animation-delay:-4.6s;}
+}
+@keyframes tree-light{from{opacity:.34;}to{opacity:.93;}}
+@media (prefers-reduced-motion:reduce){.tree-garland g{animation:none;opacity:.72;}}
 </style>
 </head>
 <body>
@@ -921,7 +932,15 @@ html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-
   <input id="sound-volume" type="range" min="0" max="100" step="1" value="0" aria-label="Громкость звука">
 </div>
 </div>
-<div class="studio-stage"><div class="studio-photo" aria-hidden="true"></div><div class="mobile-art" aria-hidden="true"><div class="m-head"></div><div class="m-board"></div><div class="m-floor"></div><div class="m-crowd"></div></div><div class="studio-sign" aria-hidden="true"><img src="./assets/nevatom-white.png" alt="" width="1205" height="280"></div>
+<div class="studio-stage"><div class="studio-photo" aria-hidden="true"></div>
+<button type="button" class="tree-garland-button" id="tree-garland-button" aria-label="Гирлянда на ёлке" aria-pressed="false"></button>
+<svg class="tree-garland" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
+<defs><radialGradient id="tree-halo"><stop stop-color="#ffd885" stop-opacity=".85"/><stop offset="1" stop-color="#ffd885" stop-opacity="0"/></radialGradient></defs>
+<g fill="#ffe2a0"><circle cx="44" cy="195" r="13" fill="url(#tree-halo)"/><circle cx="44" cy="195" r="2.8"/><circle cx="35" cy="257" r="13" fill="url(#tree-halo)"/><circle cx="35" cy="257" r="2.8"/><circle cx="90" cy="362" r="13" fill="url(#tree-halo)"/><circle cx="90" cy="362" r="2.8"/><circle cx="22" cy="488" r="13" fill="url(#tree-halo)"/><circle cx="22" cy="488" r="2.8"/><circle cx="139" cy="565" r="13" fill="url(#tree-halo)"/><circle cx="139" cy="565" r="2.8"/><circle cx="37" cy="592" r="13" fill="url(#tree-halo)"/><circle cx="37" cy="592" r="2.8"/></g>
+<g fill="#fff8cd"><circle cx="52" cy="221" r="13" fill="url(#tree-halo)"/><circle cx="52" cy="221" r="2.8"/><circle cx="79" cy="286" r="13" fill="url(#tree-halo)"/><circle cx="79" cy="286" r="2.8"/><circle cx="27" cy="345" r="13" fill="url(#tree-halo)"/><circle cx="27" cy="345" r="2.8"/><circle cx="98" cy="412" r="13" fill="url(#tree-halo)"/><circle cx="98" cy="412" r="2.8"/><circle cx="148" cy="492" r="13" fill="url(#tree-halo)"/><circle cx="148" cy="492" r="2.8"/><circle cx="86" cy="549" r="13" fill="url(#tree-halo)"/><circle cx="86" cy="549" r="2.8"/><circle cx="116" cy="612" r="13" fill="url(#tree-halo)"/><circle cx="116" cy="612" r="2.8"/></g>
+<g fill="#ffb45c"><circle cx="61" cy="247" r="13" fill="url(#tree-halo)"/><circle cx="61" cy="247" r="2.8"/><circle cx="17" cy="291" r="13" fill="url(#tree-halo)"/><circle cx="17" cy="291" r="2.8"/><circle cx="74" cy="326" r="13" fill="url(#tree-halo)"/><circle cx="74" cy="326" r="2.8"/><circle cx="46" cy="386" r="13" fill="url(#tree-halo)"/><circle cx="46" cy="386" r="2.8"/><circle cx="98" cy="466" r="13" fill="url(#tree-halo)"/><circle cx="98" cy="466" r="2.8"/><circle cx="24" cy="551" r="13" fill="url(#tree-halo)"/><circle cx="24" cy="551" r="2.8"/><circle cx="160" cy="595" r="13" fill="url(#tree-halo)"/><circle cx="160" cy="595" r="2.8"/></g>
+</svg>
+<div class="mobile-art" aria-hidden="true"><div class="m-head"></div><div class="m-board"></div><div class="m-floor"></div><div class="m-crowd"></div></div><div class="studio-sign" aria-hidden="true"><img src="./assets/nevatom-white.png" alt="" width="1205" height="280"></div>
 <div class="round-history studio-history-logo idle-history-logo" aria-hidden="true"><img src="./assets/nevatom-symbol.png" alt="" width="923" height="580"></div>
 
 <aside class="start-ranking" id="start-ranking" aria-labelledby="start-ranking-title" hidden>
@@ -2025,6 +2044,10 @@ byId('leaderboard-retry').addEventListener('click', saveResult);
 // Four-point projective mapping. Coordinates are normalized to the original photograph.
 const portraitMode=matchMedia('(max-aspect-ratio: 5/3), (max-width: 760px), (max-width: 950px) and (max-height: 520px)');
 const stage=document.querySelector('.studio-stage');
+const treeGarlandButton=byId('tree-garland-button');
+treeGarlandButton.addEventListener('click',()=>{
+ treeGarlandButton.setAttribute('aria-pressed',String(treeGarlandButton.getAttribute('aria-pressed')!=='true'));
+});
 const timerQuad=[[472.73,43.12],[665.49,63.77],[665.49,139.77],[471.15,125.16]];
 const historyQuad=[[1025,340],[1376,307],[1376,487],[1025,478]];
 const sceneQuads = {
