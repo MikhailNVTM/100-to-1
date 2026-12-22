@@ -881,10 +881,9 @@ html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-
 :root[data-skin="2"] #answers .word { display: inline-block; flex: none; max-width: none; white-space: nowrap; }
 :root[data-skin="2"] #answers .middle { min-width: 0; }
 :root[data-skin="2"] .answer .flap-back .middle,:root[data-skin="2"] .answer .flap-back .points{background:transparent;border:0;box-shadow:none;}
-/* Classic console uses native pixel dimensions with a unit-scale 2D shear.
-   No perspective resampling, scaling or forced compositor layer. */
+/* Lay out the classic console near its projected size before applying perspective. */
 @media (aspect-ratio > 5/3) and (min-width:951px), (aspect-ratio > 5/3) and (min-width:761px) and (min-height:521px){
- :root[data-skin="2"] .podium.podium-right{left:var(--console-x,0px);top:var(--console-y,0px);width:var(--console-w,19%);height:var(--console-h,7.1%);transform:skewY(var(--console-shear,0rad))!important;transform-origin:0 0;filter:none;will-change:auto;}
+ :root[data-skin="2"] .podium.podium-right{left:0;top:0;width:calc(299.9 / 1648 * 100%);height:calc(55.1 / 928 * 100%);transform-origin:0 0;filter:none;will-change:auto;}
  :root[data-skin="2"] .podium-right .podium-front{position:relative;display:grid;grid-template-columns:37% minmax(0,63%);align-items:stretch;padding:0 2%;overflow:visible;}
  :root[data-skin="2"] .podium-right .console-score{height:100%;align-self:center;margin-top:0;justify-content:center;gap:2px;}
  :root[data-skin="2"] .podium-right .console-score .podium-caption{font:800 clamp(10px,calc(.82*var(--u)),17px)/1.1 Arial,sans-serif;letter-spacing:0;}
@@ -923,7 +922,7 @@ html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-
 </div>
 </div>
 <div class="studio-stage"><div class="studio-photo" aria-hidden="true"></div><div class="mobile-art" aria-hidden="true"><div class="m-head"></div><div class="m-board"></div><div class="m-floor"></div><div class="m-crowd"></div></div><div class="studio-sign" aria-hidden="true"><img src="./assets/nevatom-white.png" alt="" width="1205" height="280"></div>
-<div class="round-history studio-history-logo" aria-hidden="true"><img src="./assets/nevatom-symbol.png" alt="" width="923" height="580"></div>
+<div class="round-history studio-history-logo idle-history-logo" aria-hidden="true"><img src="./assets/nevatom-symbol.png" alt="" width="923" height="580"></div>
 
 <aside class="start-ranking" id="start-ranking" aria-labelledby="start-ranking-title" hidden>
   <h2 id="start-ranking-title">Таблица лидеров</h2>
@@ -2035,42 +2034,28 @@ const sceneQuads = {
  '.top-timer':timerQuad, '.studio-sign':timerQuad,
  '.podium-right':[[1100,546],[1445,578],[1445,648],[1100,602]],
  '#finish-podium':[[1100,546],[1445,578],[1445,648],[1100,602]],
- '#game-screen .round-history':historyQuad, '.studio-history-logo':historyQuad,
+ '#game-screen .round-history':historyQuad, '.idle-history-logo':historyQuad,
 };
 // Skin-specific geometry: the background stays undistorted; the UI follows its screen surfaces.
 // Each quadrilateral is TL, TR, BR, BL in the 1648 x 928 reference coordinate system.
 const classicBoard=[[322,166],[810,212],[810,458],[322,488]];
-const classicTimer=[[474,55],[668,74],[668,137],[474,122]];
-const classicPodium=[[1105,558],[1400,579],[1400,629],[1105,607]];
+const classicTimer=[[474,55],[672.5,77],[672.5,144.5],[474,122]];
+const classicSign=[[470,50],[674,76],[674.6,144.5],[470,120]];
+const classicPodium=[[1102.9,555.7],[1402.8,576.1],[1403.9,634.9],[1104,607.1]];
 const classicHistory=[[1145,258],[1524,215],[1524,415],[1145,412]];
 const classicSceneQuads={
  '.board':classicBoard, '#welcome-screen':classicBoard, '#finish-screen':classicBoard,
- '.top-timer':classicTimer, '.studio-sign':classicTimer,
+ '.top-timer':classicTimer, '.studio-sign':classicSign,
  '.podium-right':classicPodium, '#finish-podium':classicPodium,
- '#game-screen .round-history':classicHistory, '.studio-history-logo':classicHistory
+ '#game-screen .round-history':classicHistory, '.idle-history-logo':classicHistory
 };
 const perspectiveCache=new WeakMap();
 function fitConsole(el,quad,W,H,rw,rh){
  if(portraitMode.matches){if(el.style.transform)el.style.removeProperty('transform');perspectiveCache.delete(el);return;}
- if(!rw||!rh)return;
+ if(!rw||!rh||el.offsetWidth===0||el.offsetHeight===0)return;
  const key=`${document.documentElement.dataset.skin}/${W}/${H}/${rw}/${rh}/${quad.flat().join(",")}`;if(perspectiveCache.get(el)===key)return;
  perspectiveCache.set(el,key);
  const p=quad.map(([x,y])=>[x*W,y*H]);
- // Classic console: native-size layout plus a unit-scale 2D shear. The screen
- // edges are almost parallel, so use their mean slope, not a rescaled 3D layer.
- if(document.documentElement.dataset.skin==='2'&&el.matches('.podium-right')){
-   const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p;
-   const width=((x1-x0)+(x2-x3))/2;
-   const height=((y3-y0)+(y2-y1))/2;
-   const slope=((y1-y0)+(y2-y3))/(2*width);
-   el.style.removeProperty('transform');
-   el.style.setProperty('--console-x',Math.round((x0+x3)/2)+'px');
-   el.style.setProperty('--console-y',Math.round((y0+y3-height)/2)+'px');
-   el.style.setProperty('--console-w',Math.round(width)+'px');
-   el.style.setProperty('--console-h',Math.round(height)+'px');
-   el.style.setProperty('--console-shear',`${Math.atan(slope)}rad`);
-   return;
- }
  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p;
  const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
  const det=dx1*dy2-dx2*dy1;
@@ -2084,8 +2069,17 @@ function alignConsoles(){
  if(alignFrame){cancelAnimationFrame(alignFrame);alignFrame=0;}
  const W=stage.clientWidth,H=stage.clientHeight;
  const geometry=document.documentElement.dataset.skin==='2'?classicSceneQuads:sceneQuads;
- const sizes=sceneTargets.map(([el,sel])=>[el,geometry[sel].map(([x,y])=>[x/1648,y/928]),el.offsetWidth,el.offsetHeight]);
- for(const [el,q,w,h] of sizes)fitConsole(el,q,W,H,w,h);
+ const stageSize=getComputedStyle(stage);
+ const sizes=sceneTargets.map(([el,sel])=>{
+   const corners=geometry[sel];
+   const quad=corners.map(([x,y])=>[x/1648,y/928]);
+   if(portraitMode.matches || geometry!==classicSceneQuads || corners===classicBoard){
+     return [el,quad,W,H,el.offsetWidth,el.offsetHeight];
+   }
+   const size=getComputedStyle(el);
+   return [el,quad,parseFloat(stageSize.width),parseFloat(stageSize.height),parseFloat(size.width),parseFloat(size.height)];
+ });
+ for(const [el,q,w,h,rw,rh] of sizes)fitConsole(el,q,w,h,rw,rh);
 }
 function queueAlignConsoles(){if(!alignFrame)alignFrame=requestAnimationFrame(()=>{alignFrame=0;alignConsoles();});}
 const sceneObserver=new ResizeObserver(queueAlignConsoles);sceneObserver.observe(stage);sceneTargets.forEach(([el])=>sceneObserver.observe(el));portraitMode.addEventListener('change',queueAlignConsoles);alignConsoles();
