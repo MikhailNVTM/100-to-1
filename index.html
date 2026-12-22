@@ -913,16 +913,7 @@ html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-
  :root[data-skin="2"] .studio-stage:has(#start-ranking:not([hidden])) .studio-history-logo{right:4%;width:14%;}
 }
 .tree-garland-button,.tree-garland{display:none;}
-.tree-garland-mobile-lights{display:none;}
-.tree-garland-zone,.tree-garland-mobile-lights{opacity:0;visibility:hidden;transition:opacity .8s ease-out,visibility .8s;}
-@media (max-aspect-ratio:5/3), (max-width:760px), (max-width:950px) and (max-height:520px){
- :root[data-skin="2"] .tree-garland-button[data-garland="tree"]{display:block;position:absolute;z-index:3;left:4%;top:calc(var(--nav-h) + 8px);width:clamp(54px,19vw,84px);height:calc(var(--head-h) - 16px);border:0;border-radius:4px;background:transparent url("./assets/mobile-tree.webp") center / contain no-repeat;clip-path:polygon(25% 0,74% 0,100% 100%,0 100%);}
- .tree-garland-mobile-lights{display:block;position:absolute;inset:0;pointer-events:none;}
- .tree-garland-button[aria-pressed="true"] .tree-garland-mobile-lights{opacity:1;visibility:visible;animation-play-state:running;}
- .tree-garland-button:focus-visible{outline-offset:-3px;outline:2px solid #fff3bd;}
- .tree-garland-mobile-lights::before,.tree-garland-mobile-lights::after{content:"";position:absolute;left:45%;top:24%;width:5px;height:5px;border-radius:50%;background:#fff7c0;box-shadow:0 0 8px 3px #ffd879,-10px 19px #fff3ae,10px 31px #fff3ae,-15px 44px #ffd879,16px 49px #fff3ae;animation:tree-light 3.6s ease-in-out infinite;}
- .tree-garland-mobile-lights::after{left:58%;top:38%;box-shadow:0 0 7px 3px #ffd879,-12px 12px #fff3ae,4px 27px #fff3ae,-18px 34px #ffd879;animation-delay:-1.8s;}
-}
+.tree-garland-zone{opacity:0;visibility:hidden;transition:opacity .8s ease-out,visibility .8s;}
 @media (aspect-ratio > 5/3) and (min-width:951px), (aspect-ratio > 5/3) and (min-width:761px) and (min-height:521px){
  :root[data-skin="2"] .tree-garland-button{display:block;position:absolute;z-index:7;margin:0;padding:0;border:0;background:transparent;touch-action:manipulation;}
  .tree-garland-button[data-garland="tree"]{left:0.0000%;top:18.7035%;width:12.1411%;height:48.9904%;clip-path:polygon(0% 0%,29% 0%,58% 36%,72% 61%,100% 97%,62% 100%,0% 100%);}
@@ -939,10 +930,10 @@ html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-
  .tree-garland-wave:nth-of-type(2){animation-delay:-1.2s;}
  .tree-garland-wave:nth-of-type(3){animation-delay:-2.4s;}
 }
-.tree-garland-wave,.tree-garland-mobile-lights::before,.tree-garland-mobile-lights::after{animation-play-state:inherit;}
-.tree-garland-zone,.tree-garland-mobile-lights{animation-play-state:paused;}
+.tree-garland-wave{animation-play-state:inherit;}
+.tree-garland-zone{animation-play-state:paused;}
 @keyframes tree-light{0%,100%{opacity:.105;}45%,65%{opacity:.7;}}
-@media (prefers-reduced-motion:reduce){.tree-garland-wave,.tree-garland-mobile-lights::before,.tree-garland-mobile-lights::after{animation:none;opacity:.56;}.tree-garland-zone,.tree-garland-mobile-lights{transition:none;}}
+@media (prefers-reduced-motion:reduce){.tree-garland-wave{animation:none;opacity:.56;}.tree-garland-zone{transition:none;}}
 </style>
 </head>
 <body>
@@ -963,7 +954,7 @@ html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-
 </div>
 </div>
 <div class="studio-stage"><div class="studio-photo" aria-hidden="true"></div>
-<button type="button" class="tree-garland-button" data-garland="tree" aria-label="Гирлянда на ёлке" aria-pressed="false"><span class="tree-garland-mobile-lights" aria-hidden="true"></span></button>
+<button type="button" class="tree-garland-button" data-garland="tree" aria-label="Гирлянда на ёлке" aria-pressed="false"></button>
 <button type="button" class="tree-garland-button" data-garland="main" aria-label="Гирлянда над главным табло" aria-pressed="false"></button>
 <button type="button" class="tree-garland-button" data-garland="history" aria-label="Гирлянда над табло истории" aria-pressed="false"></button>
 <button type="button" class="tree-garland-button" data-garland="podium" aria-label="Гирлянда на стойке" aria-pressed="false"></button>
