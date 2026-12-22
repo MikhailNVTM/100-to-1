@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- HANDOFF v23: one self-contained HTML. To split: markup -> index.html; embedded-assets -> external assets + CSS variables; game-styles -> style.css; script -> game.js (defer). Keep data-provider contract, demo flag, section order, camera geometry and mobile media conditions. No production calls enabled. -->
-<html lang="ru"><head>
+<html lang="ru" data-skin="2"><head>
 <meta http-equiv="content-type" content="text/html; charset=UTF-8"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>100 к 1 в НЕВАТОМ</title><!-- ASSETS / assets/ : extract each data URL to a separate image; replace custom properties with url(assets/...). -->
 <style id="embedded-assets">
 :root{
@@ -17,11 +17,11 @@
   #answers .middle { min-width: 0; }
 }
 :root[data-skin="2"]{
- --asset-studio:url("./assets/classic-studio.webp");
- --asset-studio-soft:url("./assets/classic-studio-soft.webp");
+ --asset-studio:url("./assets/classic-studio-reflections.webp");
+ --asset-studio-soft:url("./assets/classic-studio-reflections-soft.webp");
  --asset-mobile-head:url("./assets/classic-mobile-head.webp");
  --asset-mobile-board:url("./assets/classic-mobile-board.webp");
- --asset-mobile-floor:url("./assets/classic-mobile-floor.webp");
+ --asset-mobile-floor:url("./assets/classic-mobile-floor-reflections.webp");
  --asset-mobile-crowd:url("./assets/classic-mobile-crowd.webp");
 }
 </style>
@@ -392,9 +392,6 @@ body{background:#122840;display:block;position:fixed;inset:0;overflow:hidden;}
   .timer-bonus { top: calc(var(--nav-h) + 10px); left: calc(50% + 45px); }
 }
 @media (prefers-reduced-motion: reduce) { .timer-bonus.bonus-active { animation: none; } }
-@media (max-width: 600px) {
-  body { padding-bottom: 56px; }
-}
 .egg-trigger {
   position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%;
   padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer;
@@ -681,20 +678,7 @@ html.tv-switching #camera-scene{display:block;position:fixed;isolation:isolate;o
 html.tv-switching #camera-scene::before{content:'';position:fixed;inset:-25px;z-index:-10;background:var(--asset-studio-soft) center/cover no-repeat;pointer-events:none;}
 @media (max-aspect-ratio:5/3), (max-width:760px), (max-width:950px) and (max-height:520px){html.tv-switching #camera-scene{background:#12243e;}html.tv-switching #camera-scene::before{display:none;}}
 
-/* SKINS / shared geometry, independent palettes. The only new layout element is the theme picker. */
-.skin-picker{position:fixed;z-index:21;display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #aa895b;border-radius:8px;background:#101d30ed;box-shadow:0 3px 12px #0208128c;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;}
-.skin-picker-label{font:700 12px/1 Arial,sans-serif;color:#e5cf9f;padding:0 8px;}
-.skin-picker button{border:1px solid transparent;border-radius:4px;padding:9px 13px;background:transparent;color:#e9e9ee;font:700 13px/1 Arial,sans-serif;min-height:34px;}
-.skin-picker button[aria-pressed=true]{background:linear-gradient(#ffdf94,#dca04b);border-color:#ffe1a3;color:#242021;box-shadow:0 1px 2px #0005;}
-.skin-picker button:hover:not(:disabled):not([aria-pressed=true]){background:#ffffff18;}
-body:has(#game-screen:not([hidden])) .skin-picker{left:max(12px,env(safe-area-inset-left));transform:none;}
-body:has(#game-screen:not([hidden])) .skin-picker-label{display:none;}
-body:has(#game-screen:not([hidden])) .skin-picker button{font-size:11px;padding:7px 9px;min-height:30px;}
-html.tv-switching .skin-picker{pointer-events:none;}
 @media (max-aspect-ratio:5/3), (max-width:760px), (max-width:950px) and (max-height:520px){
- .skin-picker{bottom:max(12px,env(safe-area-inset-bottom));}
- body:has(#game-screen:not([hidden])) .skin-picker{top:max(10px,env(safe-area-inset-top));bottom:auto;left:8px;gap:2px;padding:3px;}
- body:has(#game-screen:not([hidden])) .skin-picker button{padding:7px 5px;font-size:10px;min-height:28px;}
  body:has(#game-screen:not([hidden])) .rules-label{display:none;}
 }
 /* Design 2: 2000–2007 inspired yellow/red cabinet, cobalt blue set. Colors only. */
@@ -705,9 +689,8 @@ html.tv-switching .skin-picker{pointer-events:none;}
  --skin-panel:linear-gradient(155deg,#263d88,#111d48 78%);
  --answer-stripes:repeating-linear-gradient(90deg,#e0c84d 0 3%,#e7da7c 3% 7%,#e4cf5c 7% 10%,#e5d877 10% 18%);
 }
-:root[data-skin="2"] .skin-picker,:root[data-skin="2"] .rules-toggle,:root[data-skin="2"] .sound-control{background:#091743ed;color:var(--skin-yellow);border-color:#d9c65b;}
-:root[data-skin="2"] .skin-picker-label{color:var(--skin-yellow);}
-:root[data-skin="2"] .skin-picker button[aria-pressed=true],:root[data-skin="2"] .start-button,:root[data-skin="2"] .skip-button,:root[data-skin="2"] .tour-next{background:var(--skin-button);color:#24204a;border-color:#e7d97e;box-shadow:0 2px 0 #a72e31,inset 0 1px 0 #efe8a8;}
+:root[data-skin="2"] .rules-toggle,:root[data-skin="2"] .sound-control{background:#091743ed;color:var(--skin-yellow);border-color:#d9c65b;}
+:root[data-skin="2"] .start-button,:root[data-skin="2"] .skip-button,:root[data-skin="2"] .tour-next{background:var(--skin-button);color:#24204a;border-color:#e7d97e;box-shadow:0 2px 0 #a72e31,inset 0 1px 0 #efe8a8;}
 :root[data-skin="2"] .skip-button:hover:not(:disabled){box-shadow:0 2px 0 #a72e31,0 0 10px #e5d34c88;}
 :root[data-skin="2"] .sound-control input,:root[data-skin="2"] .round-overlay progress{accent-color:var(--skin-yellow);}
 :root[data-skin="2"] .timer-label,:root[data-skin="2"] .podium-caption,:root[data-skin="2"] .score-card{color:var(--skin-yellow);text-shadow:0 0 3px #e4cf5166;}
@@ -847,10 +830,10 @@ html.tv-switching .skin-picker{pointer-events:none;}
 :root[data-skin="2"] #tour-dim{fill:#070d30;}
 :root[data-skin="2"] .egg-bubble::after{border-top-color:var(--classic-edge);}
 :root[data-skin="2"] .egg-flight{background:var(--classic-shutter);border-color:var(--classic-edge);}
-:root[data-skin="2"] .skin-picker,:root[data-skin="2"] .rules-toggle,:root[data-skin="2"] .sound-control{box-shadow:0 2px 0 #972b2f,0 3px 8px #0006;}
+:root[data-skin="2"] .rules-toggle,:root[data-skin="2"] .sound-control{box-shadow:0 2px 0 #972b2f,0 3px 8px #0006;}
 :root[data-skin="2"] .sound-toggle{color:var(--skin-yellow);}
 :root[data-skin="2"] button:focus-visible,:root[data-skin="2"] select:focus-visible,:root[data-skin="2"] .sound-control input:focus-visible{outline-color:var(--skin-yellow);}
-:root[data-skin="2"] .start-button,:root[data-skin="2"] .tour-next,:root[data-skin="2"] .skin-picker button[aria-pressed=true]{color:var(--classic-text-button);text-shadow:none;}
+:root[data-skin="2"] .start-button,:root[data-skin="2"] .tour-next{color:var(--classic-text-button);text-shadow:none;}
 :root[data-skin="2"] .skip-button:disabled{opacity:.55;}
 :root[data-skin="2"] .ranking-head,:root[data-skin="2"] #finish-screen .ranking-head,:root[data-skin="2"] .start-ranking .ranking-head{background:#ab2b30;color:#efe6ac;border-bottom:1px solid #d9c45f;}
 :root[data-skin="2"] .leaderboard li span:last-child,:root[data-skin="2"] .ranking-head span:last-child{color:var(--skin-yellow);}
@@ -920,14 +903,10 @@ html.tv-switching .skin-picker{pointer-events:none;}
  .studio-stage:has(#finish-layout:not([hidden])) .studio-history-logo{top:calc(var(--main-top) + var(--board-h) + 105px);}
  .studio-stage:has(#start-ranking:not([hidden])) .studio-history-logo{top:calc(var(--nav-h) + var(--head-h)*.24);left:auto;right:9%;width:18%;height:calc(var(--head-h)*.5);padding:0;background:transparent;border:0;box-shadow:none;}
 }
-</style><script>
-try {
-  if (localStorage.getItem('nevatom-game-skin') === '2') document.documentElement.dataset.skin = '2';
-} catch {}
-</script>
+</style>
 </head>
 <body>
-<div id="camera-scene"><div class="skin-picker" id="skin-picker" role="group" aria-label="Дизайн игры"><span class="skin-picker-label">Дизайн студии</span><button type="button" data-skin-choice="1" aria-pressed="true">Дизайн 1</button><button type="button" data-skin-choice="2" aria-pressed="false">Дизайн 2</button></div><div class="egg-bubble" id="egg-bubble" role="status" hidden=""></div><div class="game-tools" id="game-tools">
+<div id="camera-scene"><div class="egg-bubble" id="egg-bubble" role="status" hidden=""></div><div class="game-tools" id="game-tools">
 <button type="button" class="rules-toggle ranking-toggle" id="ranking-toggle" aria-expanded="false" aria-controls="start-ranking">Рейтинг</button>
 <button type="button" class="rules-toggle" id="rules-toggle" aria-label="Как играть" aria-haspopup="dialog" aria-controls="tour-layer" disabled="disabled" hidden="">
   <span class="rules-symbol" aria-hidden="true">?</span><span class="rules-label" aria-hidden="true">Как играть</span>
@@ -1223,7 +1202,6 @@ function syncControls() {
   rulesButton.hidden = !game || byId('game-screen').hidden;
   rulesButton.disabled = input.disabled;
   syncEggButtons();
-  syncSkinControls();
 }
 nameInput.addEventListener('input', () => {
   startId = null;
@@ -1726,12 +1704,10 @@ window.addEventListener('resize',()=>{clearTimeout(tvWarmTimer);tvWarmTimer=setT
 // ===== 08. Camera transition: one parent transform, preserve aperture geometry =====
 async function changeScreen(swap, prepare = () => {}, resetScroll = true) {
   changingScreen = true;
-  syncSkinControls();
   try {
     await animateScreen(swap, prepare, resetScroll);
   } finally {
     changingScreen = false;
-    syncSkinControls();
   }
 }
 
@@ -2199,57 +2175,5 @@ window.addEventListener('resize',queueTourLayout);window.addEventListener('scrol
 window.visualViewport?.addEventListener('resize',queueTourLayout);
 
 function currentSkin(){return document.documentElement.dataset.skin==='2'?'2':'1';}
-function syncSkinControls(){
-  const live=!byId('game-screen').hidden;
-  const locked=changingScreen||busy||tourActive||
-    (live&&(!game||game.closed||roundDeadline===null));
-  for(const el of byId('skin-picker').querySelectorAll('button')){
-    el.setAttribute('aria-pressed',String(el.dataset.skinChoice===currentSkin()));
-    el.disabled=locked;
-  }
-}
-// Decode target background textures before starting camera movement. Only load once per skin.
-const skinImages=new Map();
-function prepareSkinImages(target){
-  if(skinImages.has(target))return skinImages.get(target);
-  // Read variables directly from parsed CSSOM, without changing the visible theme.
-  const rules=[...byId('embedded-assets').sheet.cssRules];
-  const base=rules.find(rule=>rule.selectorText===':root');
-  const alt=rules.find(rule=>rule.selectorText?.includes('data-skin="2"'));
-  const keys=['studio','studio-soft','mobile-head','mobile-board','mobile-floor','mobile-crowd'];
-  const imgs=keys.map(key=>{const prop='--asset-'+key;const v=(target==='2'&&alt?.style.getPropertyValue(prop)||base.style.getPropertyValue(prop)).trim();const match=v.match(/^url\(["']?(.*?)["']?\)$/);const img=new Image();if(match)img.src=match[1];return img;});
-  const ready=Promise.all(imgs.map(img=>img.decode().catch(()=>{}))).then(()=>imgs);
-  skinImages.set(target,ready);return ready;
-}
-async function switchSkin(target){
-  if(target===currentSkin()||!['1','2'].includes(target))return;
-  const live=!byId('game-screen').hidden;
-  if(changingScreen||busy||tourActive||
-     (live&&(!game||game.closed||roundDeadline===null)))return;
-  const priorFocus=document.activeElement;
-  const remaining=live?Math.max(0,roundDeadline-performance.now()):null;
-  if(live&&remaining<=0){watchRound();return;}
-  busy=true;
-  if(live){clearTimeout(ledTimer);roundDeadline=null;setLED(Math.ceil(remaining/1000),'ПАУЗА');}
-  syncControls();
-  function applySkin(){
-    document.documentElement.dataset.skin=target;
-    alignConsoles();
-    fitVisibleAnswers();
-    try{localStorage.setItem('nevatom-game-skin',target);}catch(e){}
-    syncSkinControls();
-  }
-  try{
-    await prepareSkinImages(target);
-    await changeScreen(applySkin, undefined, false);
-  }catch(error){console.warn('Skin transition unavailable:',error);applySkin();}
-  finally{
-    if(live&&game&&!game.closed)roundDeadline=performance.now()+remaining;
-    busy=false;syncControls();
-    if(live){watchRound();if(!input.disabled)input.focus({preventScroll:true});}
-    else if(priorFocus?.isConnected&&!priorFocus.disabled)priorFocus.focus({preventScroll:true});
-  }
-}
-byId('skin-picker').addEventListener('click',e=>{const el=e.target.closest('[data-skin-choice]');if(el&&!el.disabled)switchSkin(el.dataset.skinChoice);});
 syncControls();
 </script></body></html>
